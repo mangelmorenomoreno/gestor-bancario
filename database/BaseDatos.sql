@@ -121,9 +121,9 @@ CREATE TABLE inbox (
 
 COMMIT;
 \else
-DO $
+DO $error$
 BEGIN
     RAISE EXCEPTION 'La base debe ser gestor_clientes o gestor_cuentas.';
 END;
-$;
+$error$;
 \endif
