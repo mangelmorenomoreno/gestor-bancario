@@ -210,7 +210,7 @@ La estructura y las responsabilidades de los paquetes se describen en [Arquitect
 - [ ] F6. Pruebas de integración.
 - [ ] F7. Validación del despliegue en contenedores.
 
-Se cuenta con los modelos de dominio, entidades JPA, repositorios, mappers y migraciones iniciales. Se incorporaron pruebas de Cliente, Cuenta, Movimiento y persistencia. Se integraron los contratos comunes de respuesta, el manejo global de errores y el adaptador BCrypt. El módulo de clientes incorpora CRUD REST, servicios transaccionales, validación de duplicados y eliminación lógica. El módulo de mensajería sincroniza la referencia local de clientes. El módulo de cuentas incorpora creación, consulta, actualización, validación de cliente activo y preservación de saldos. Las operaciones REST de movimientos y reportes siguen pendientes.
+Se cuenta con los modelos de dominio, entidades JPA, repositorios, mappers y migraciones iniciales. Se incorporaron pruebas de Cliente, Cuenta, Movimiento y persistencia. Se integraron los contratos comunes de respuesta, el manejo global de errores y el adaptador BCrypt. El módulo de clientes incorpora CRUD REST, servicios transaccionales, validación de duplicados y eliminación lógica. El módulo de mensajería sincroniza la referencia local de clientes. El módulo de cuentas incorpora creación, consulta, actualización, validación de cliente activo y preservación de saldos. El módulo de movimientos incorpora registro, consulta y corrección, con actualización atómica del saldo, idempotencia y control de concurrencia. Los reportes siguen pendientes.
 
 Los formatos de respuesta y error se describen en [Contratos REST](docs/contratos-rest.md).
 
@@ -249,7 +249,7 @@ docker compose up --build -d
 
 Las credenciales por defecto son únicamente para desarrollo local. Se pueden sobrescribir copiando `.env.example` a `.env`.
 
-Documentación de API: `/swagger-ui/index.html` en cada servicio. Los endpoints de clientes están disponibles bajo `/api/clientes` y los de cuentas bajo `/api/cuentas`. Consultar [Gestión de clientes](docs/clientes.md) y [Gestión de cuentas](docs/cuentas.md) para conocer los contratos y ejemplos.
+Documentación de API: `/swagger-ui/index.html` en cada servicio. Los endpoints de clientes están disponibles bajo `/api/clientes` y los de cuentas bajo `/api/cuentas`. Los movimientos se gestionan mediante `/api/movimientos`; consultar [Movimientos bancarios](docs/movimientos.md). Consultar [Gestión de clientes](docs/clientes.md) y [Gestión de cuentas](docs/cuentas.md) para conocer los contratos y ejemplos.
 
 Para detener los contenedores:
 
@@ -329,4 +329,4 @@ docker compose logs gestor-clientes gestor-cuentas
 
 Consultar los endpoints de salud de los dos servicios indicados en la sección de ejecución local. Para revisar el entorno de mensajería, ingresar al panel de RabbitMQ con las credenciales locales configuradas en el archivo `.env` o los valores de desarrollo de `.env.example`.
 
-La compilación Maven, las pruebas y el arranque completo en Docker se validan mediante los workflows de GitHub Actions. La estructura inicial superó las validaciones de develop. El modelo de datos superó las pruebas de develop, incluida la prueba unitaria de Cliente. Las pruebas de integración quedan pendientes de ejecutar en test. El módulo REST de clientes superó la validación de develop. La mensajería superó la validación de develop. El módulo de cuentas se valida en su PR; las operaciones de movimientos y reportes se incorporarán en las siguientes fases.
+La compilación Maven, las pruebas y el arranque completo en Docker se validan mediante los workflows de GitHub Actions. La estructura inicial superó las validaciones de develop. El modelo de datos superó las pruebas de develop, incluida la prueba unitaria de Cliente. Las pruebas de integración quedan pendientes de ejecutar en test. El módulo REST de clientes superó la validación de develop. La mensajería superó la validación de develop. El módulo de cuentas superó la validación de develop. Los movimientos se validan en su PR; los reportes se incorporarán en la siguiente fase.
