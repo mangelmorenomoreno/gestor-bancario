@@ -2,6 +2,7 @@ package com.gestorbancario.cuentas.crosscutting.persistence.movimiento.entity;
 
 import com.gestorbancario.cuentas.crosscutting.persistence.cuenta.entity.CuentaEntity;
 import com.gestorbancario.cuentas.domain.enums.TipoMovimiento;
+import com.gestorbancario.cuentas.domain.enums.ClaseMovimiento;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -47,14 +48,35 @@ public class MovimientoEntity {
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal saldo;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "clase_movimiento", nullable = false, length = 20)
+    private ClaseMovimiento claseMovimiento;
+
+    @Column(name = "movimiento_origen_id")
+    private Long movimientoOrigenId;
+
+    @Column(name = "operacion_id", length = 80)
+    private String operacionId;
+
     public MovimientoEntity(CuentaEntity cuenta, Instant fecha, TipoMovimiento tipoMovimiento,
                              BigDecimal valor, BigDecimal saldo) {
+
+        this(cuenta, fecha, tipoMovimiento, valor, saldo, ClaseMovimiento.NORMAL, null, null);
+
+    }
+
+    public MovimientoEntity(CuentaEntity cuenta, Instant fecha, TipoMovimiento tipoMovimiento,
+                            BigDecimal valor, BigDecimal saldo, ClaseMovimiento claseMovimiento,
+                            Long movimientoOrigenId, String operacionId) {
 
         this.cuenta = cuenta;
         this.fecha = fecha;
         this.tipoMovimiento = tipoMovimiento;
         this.valor = valor;
         this.saldo = saldo;
+        this.claseMovimiento = claseMovimiento;
+        this.movimientoOrigenId = movimientoOrigenId;
+        this.operacionId = operacionId;
 
     }
 

@@ -1,14 +1,32 @@
 package com.gestorbancario.cuentas.crosscutting.persistence.movimiento.repository;
 
 import com.gestorbancario.cuentas.crosscutting.persistence.movimiento.entity.MovimientoEntity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
+import com.gestorbancario.cuentas.domain.enums.ClaseMovimiento;
 
 public interface MovimientoRepository extends JpaRepository<MovimientoEntity, Long> {
+
+    Optional<MovimientoEntity> findByCuenta_IdAndOperacionId(Long cuentaId, String operacionId);
+
+    Optional<MovimientoEntity> findFirstByCuenta_IdOrderByFechaDescIdDesc(Long cuentaId);
+
+    boolean existsByMovimientoOrigenIdAndClaseMovimiento(Long movimientoOrigenId, ClaseMovimiento claseMovimiento);
+
+    @Override
+    @EntityGraph(attributePaths = "cuenta")
+    Page<MovimientoEntity> findAll(Pageable pageable);
+
+    @EntityGraph(attributePaths = "cuenta")
+    Page<MovimientoEntity> findByCuenta_NumeroCuenta(String numeroCuenta, Pageable pageable);
 
     List<MovimientoEntity> findByCuenta_IdOrderByFechaAscIdAsc(Long cuentaId);
 
