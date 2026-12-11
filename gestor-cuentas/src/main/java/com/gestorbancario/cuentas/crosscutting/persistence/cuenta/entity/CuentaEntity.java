@@ -65,6 +65,10 @@ public class CuentaEntity {
         this.saldoDisponible = saldoDisponible;
     }
 
+    public void actualizarTipo(TipoCuenta tipoCuenta) {
+        this.tipoCuenta = tipoCuenta;
+    }
+
     public void actualizarEstado(boolean estado) {
         this.estado = estado;
     }

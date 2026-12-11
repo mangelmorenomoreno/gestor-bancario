@@ -72,7 +72,7 @@ La configuración del listener contempla tres intentos con espera inicial de un 
 
 - La publicación y la entrega pueden repetirse si hay un fallo entre la confirmación de RabbitMQ y el commit de Outbox. Inbox y la versión del agregado controlan esos duplicados.
 - La creación de clientes no depende de que RabbitMQ esté disponible en ese instante: el evento queda persistido para envío posterior.
-- La referencia de cuentas es eventualmente consistente. La futura API de cuentas verificará la existencia y estado de la referencia local; la información puede tardar en llegar.
+- La referencia de cuentas es eventualmente consistente. La API de cuentas verifica la existencia y estado de la referencia local al crear o reactivar una cuenta; la información puede tardar en llegar. Si la referencia no existe, devuelve 409 CLIENTE_NO_SINCRONIZADO.
 - No se promete entrega exactamente una vez, ni orden global de eventos.
 - La cola de errores y las tablas de mensajería deben supervisarse. El reproceso operativo y la limpieza periódica de registros históricos no se automatizan en esta fase.
 - Las pruebas unitarias cubren confirmación, fallo de publicación, validación de mensajes y duplicados. Las pruebas de integración cubren publicación real, rollback, recepción fuera de orden y envío a DLQ. Las pruebas de integración quedan pendientes de ejecutar en el ambiente test.

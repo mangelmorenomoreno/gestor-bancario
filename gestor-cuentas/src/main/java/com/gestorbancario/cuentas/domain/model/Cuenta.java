@@ -14,7 +14,7 @@ public class Cuenta {
     private final Long id;
     private final Long clienteId;
     private final String numeroCuenta;
-    private final TipoCuenta tipoCuenta;
+    private TipoCuenta tipoCuenta;
     private final BigDecimal saldoInicial;
 
     private BigDecimal saldoDisponible;
@@ -71,6 +71,10 @@ public class Cuenta {
 
         return movimiento;
 
+    }
+
+    public void actualizarTipo(TipoCuenta tipoCuenta) {
+        this.tipoCuenta = Objects.requireNonNull(tipoCuenta, "El tipo de cuenta es obligatorio");
     }
 
     public void activar() {

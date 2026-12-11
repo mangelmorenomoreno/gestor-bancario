@@ -4,6 +4,8 @@ import com.gestorbancario.cuentas.crosscutting.persistence.clientereferencia.map
 import com.gestorbancario.cuentas.crosscutting.persistence.clientereferencia.repository.ClienteReferenciaRepository;
 import com.gestorbancario.cuentas.domain.model.ClienteReferencia;
 import com.gestorbancario.cuentas.modules.clientes.dataproviders.IClienteReferenciaDataProvider;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -15,11 +17,25 @@ public class ClienteReferenciaDataProvider implements IClienteReferenciaDataProv
 
     private final ClienteReferenciaRepository repository;
     private final ClienteReferenciaMapper mapper;
+    private final EntityManager entityManager;
 
     @Override
     public Optional<ClienteReferencia> findByClienteId(String clienteId) {
 
         return repository.findByClienteId(clienteId).map(mapper::toDomain);
+
+    }
+
+    @Override
+    public Optional<ClienteReferencia> findByClienteIdForRead(String clienteId) {
+
+        return repository.findByClienteIdForRead(clienteId).map(entity -> {
+
+            entityManager.refresh(entity, LockModeType.PESSIMISTIC_READ);
+
+            return mapper.toDomain(entity);
+
+        });
 
     }
 

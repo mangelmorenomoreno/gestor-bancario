@@ -62,7 +62,7 @@ Para cambiar la contraseña:
 
 DELETE cambia el estado del cliente a false y es idempotente para un cliente existente. GET y el listado siguen mostrando los clientes inactivos para conservar la referencia histórica. PUT o PATCH pueden reactivar el cliente mediante estado true. Las cuentas no se eliminan en cascada.
 
-Los cambios de clientes generan eventos mediante Outbox y sincronizan su referencia local en Gestor Cuentas de forma eventual. La validación de clientes activos al crear cuentas se incorporará en el módulo de cuentas.
+Los cambios de clientes generan eventos mediante Outbox y sincronizan su referencia local en Gestor Cuentas de forma eventual. El módulo de cuentas valida que el cliente local esté activo al crear o reactivar una cuenta.
 
 ## Errores
 
