@@ -37,6 +37,12 @@ Cada imagen se etiqueta con `sha-<commit completo>` y `latest`. Se recomienda el
 
 La publicación utiliza el token de GitHub Actions con permisos de escritura en Packages. Después de la primera publicación, se debe verificar la visibilidad de ambos paquetes y configurarlos como públicos si se desea permitir la descarga anónima por parte del evaluador.
 
+## Reintentos de Maven
+
+El script `scripts/maven-reintentos.sh` se utiliza en las validaciones Maven de todos los ambientes y en la construcción de ambas imágenes Docker. Realiza hasta tres intentos ante errores temporales de transferencia de dependencias (HTTP 429, 502, 503, 504 o problemas de conexión reconocidos). Las esperas son de 30 y 60 segundos y los reintentos utilizan `-U` para volver a consultar el repositorio.
+
+Los errores de compilación, las pruebas fallidas y otros errores no reconocidos conservan su resultado fallido sin reintentos. No se cambian versiones de dependencias ni se omiten verificaciones. Si se agotan los intentos, la validación falla.
+
 ## Evidencias
 
 Las ejecuciones se consultan en la pestaña Actions del repositorio. Los resultados de Surefire, Failsafe y JaCoCo se guardan como artefactos durante 14 días. Staging y main conservan también el estado y los logs de Docker Compose. Main añade los hashes SHA-256 de los JAR y metadatos de las imágenes.

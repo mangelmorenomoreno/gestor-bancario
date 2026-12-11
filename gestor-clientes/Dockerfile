@@ -6,8 +6,9 @@ COPY pom.xml .
 COPY gestor-clientes/pom.xml gestor-clientes/pom.xml
 COPY gestor-cuentas/pom.xml gestor-cuentas/pom.xml
 COPY gestor-clientes/src gestor-clientes/src
+COPY scripts/maven-reintentos.sh scripts/maven-reintentos.sh
 
-RUN mvn -B -pl gestor-clientes -am clean package
+RUN bash scripts/maven-reintentos.sh -B -ntp -pl gestor-clientes -am clean package
 
 FROM eclipse-temurin:21-jre
 
