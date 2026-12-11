@@ -4,6 +4,172 @@ Proyecto desarrollado como parte de una prueba de conocimientos técnicos en Jav
 
 El objetivo es administrar clientes, cuentas y movimientos bancarios, controlar el saldo disponible y generar estados de cuenta por cliente y rango de fechas.
 
+## Requerimientos de la prueba de conocimiento
+
+### Indicaciones generales
+
+La prueba técnica/práctica tiene como objetivo demostrar conocimientos de arquitectura de microservicios y buenas prácticas de programación. Según el resultado, se podrá agendar una entrevista técnica para defender la solución planteada.
+
+- Aplicar Clean Code, principios de Clean Architecture y patrones de diseño como Repository, según corresponda. Estos aspectos se tendrán en cuenta para la calificación.
+- Manejar las entidades mediante JPA para la solución Java.
+- Implementar manejo de excepciones.
+- Realizar como mínimo una prueba unitaria.
+- Desplegar la solución y garantizar su funcionamiento en Docker.
+- Incluir en el README las instrucciones necesarias para el despliegue.
+
+### Herramientas solicitadas
+
+Para la posición Java se requiere Java con Spring Boot, un IDE de libre elección, una base de datos relacional y Postman v9.13.2 o Karate DSL para validar la API. El enunciado contempla también una alternativa .NET que no aplica a esta implementación.
+
+### Microservicios
+
+Separar la solución en dos microservicios, agrupando Persona y Cliente en uno, y Cuenta y Movimiento en el otro. Debe existir comunicación asincrónica entre ambos.
+
+Se requiere cumplir F1, F2, F3, F4 y F5; F6 es deseable. Para obtener la máxima puntuación se espera implementar también F6 y F7. Aunque F7 aparece como consideración adicional, el despliegue funcional en Docker se exige en las indicaciones generales y en los entregables.
+
+La solución debe contemplar rendimiento, escalabilidad y resiliencia, sin que sea obligatorio implementar todos los mecanismos asociados a estos factores.
+
+### Modelo de entidades
+
+| Entidad | Atributos solicitados | Restricciones |
+| --- | --- | --- |
+| Persona | Nombre, género, edad, identificación, dirección, teléfono | Clave primaria (PK). |
+| Cliente | clienteid, contraseña, estado | Hereda de Persona y debe tener una clave única (PK). |
+| Cuenta | Número de cuenta, tipo de cuenta, saldo inicial, estado | Entidad con clave única. |
+| Movimiento | Fecha, tipo de movimiento, valor, saldo | Entidad con clave única. |
+
+Las tablas de los casos de uso son una guía. Se podrán incluir campos adicionales cuando el diseño lo requiera.
+
+### Funcionalidades de la API REST
+
+Utilizar GET, POST, PUT, PATCH y DELETE en las operaciones donde corresponda, según el criterio de diseño.
+
+#### F1. Gestión de clientes, cuentas y movimientos
+
+- Cliente: CRUD (crear, leer, actualizar y eliminar).
+- Cuenta: CRU (crear, leer y actualizar).
+- Movimiento: CRU (crear, leer y actualizar).
+
+Rutas solicitadas: `/clientes`, `/cuentas` y `/movimientos`. Los entregables indican el prefijo `/api`; se propone conservar estos nombres bajo dicho prefijo.
+
+| Recurso | Métodos a contemplar | Ruta propuesta |
+| --- | --- | --- |
+| Clientes | POST, GET, PUT, PATCH, DELETE | `/api/clientes` |
+| Cuentas | POST, GET, PUT, PATCH | `/api/cuentas` |
+| Movimientos | POST, GET, PUT | `/api/movimientos` |
+
+Las rutas de detalle utilizarán un identificador. Los contratos y la semántica de actualización de movimientos se definirán durante su implementación.
+
+#### F2. Registro de movimientos
+
+- Admitir valores positivos y negativos.
+- Actualizar el saldo disponible de la cuenta al registrar un movimiento.
+- Mantener el registro de las transacciones realizadas.
+
+#### F3. Saldo insuficiente
+
+Si un movimiento no cuenta con saldo suficiente, se debe informar el mensaje exacto:
+
+```text
+Saldo no disponible
+```
+
+El mecanismo de captura y presentación del error queda a criterio del desarrollador. La solución deberá evitar que una operación rechazada altere el saldo.
+
+#### F4. Reporte de estado de cuenta
+
+Generar un reporte por cliente y rango de fechas, que incluya:
+
+- Cuentas asociadas con sus respectivos saldos.
+- Detalle de movimientos de las cuentas.
+
+El endpoint solicitado es `/reportes?fecha=rango fechas&cliente`. El resultado debe retornar información en formato JSON. La forma de enviar el rango y el identificador del cliente, así como la estructura final de respuesta, quedan a criterio del desarrollador.
+
+Ejemplo de solicitud propuesta (contrato todavía pendiente de implementación):
+
+```http
+GET /api/reportes?fecha=2022-02-08,2022-02-10&cliente=CLI-002
+```
+
+#### F5. Pruebas unitarias
+
+Implementar al menos una prueba unitaria para la entidad de dominio Cliente.
+
+#### F6. Pruebas de integración
+
+Implementar al menos una prueba de integración.
+
+#### F7. Despliegue
+
+Desplegar la solución en contenedores y verificar que funcione correctamente.
+
+### Casos de uso de referencia
+
+Los siguientes datos corresponden a los ejemplos proporcionados en la prueba. Las contraseñas son valores de ejemplo para las pruebas, no credenciales de acceso a la infraestructura.
+
+#### 1. Creación de usuarios
+
+| Nombres | Dirección | Teléfono | Contraseña | Estado |
+| --- | --- | --- | --- | --- |
+| Jose Lema | Otavalo sn y principal | 098254785 | 1234 | true |
+| Marianela Montalvo | Amazonas y NNUU | 097548965 | 5678 | true |
+| Juan Osorio | 13 junio y Equinoccial | 098874587 | 1245 | true |
+
+El enunciado no proporciona género, edad, identificación ni clienteid para estos ejemplos. Se definirán datos adicionales de prueba al preparar la colección Postman.
+
+#### 2. Creación de cuentas de usuario
+
+| Número de cuenta | Tipo | Saldo inicial | Estado | Cliente |
+| --- | --- | ---: | --- | --- |
+| 478758 | Ahorros | 2000 | true | Jose Lema |
+| 225487 | Corriente | 100 | true | Marianela Montalvo |
+| 495878 | Ahorros | 0 | true | Juan Osorio |
+| 496825 | Ahorros | 540 | true | Marianela Montalvo |
+
+#### 3. Creación de una nueva cuenta corriente para Jose Lema
+
+| Número de cuenta | Tipo | Saldo inicial | Estado | Cliente |
+| --- | --- | ---: | --- | --- |
+| 585545 | Corriente | 1000 | true | Jose Lema |
+
+#### 4. Registro de movimientos
+
+| Número de cuenta | Tipo | Saldo inicial | Estado | Movimiento | Saldo resultante calculado |
+| --- | --- | ---: | --- | ---: | ---: |
+| 478758 | Ahorros | 2000 | true | -575 | 1425 |
+| 225487 | Corriente | 100 | true | 600 | 700 |
+| 495878 | Ahorros | 0 | true | 150 | 150 |
+| 496825 | Ahorros | 540 | true | -540 | 0 |
+
+Los valores negativos representan retiros y los positivos depósitos. La última columna es un cálculo de los resultados esperados, no una evidencia de ejecución.
+
+#### 5. Listado de movimientos por fechas y usuario
+
+Ejemplo del estado de cuenta de Marianela Montalvo:
+
+| Fecha | Cliente | Número de cuenta | Tipo | Saldo inicial | Estado | Movimiento | Saldo disponible |
+| --- | --- | --- | --- | ---: | --- | ---: | ---: |
+| 10/2/2022 | Marianela Montalvo | 225487 | Corriente | 100 | true | 600 | 700 |
+| 8/2/2022 | Marianela Montalvo | 496825 | Ahorros | 540 | true | -540 | 0 |
+
+Ejemplo JSON de referencia del enunciado (se añade la coma faltante para que sea JSON válido):
+
+```json
+{
+    "Fecha": "10/2/2022",
+    "Cliente": "Marianela Montalvo",
+    "Numero Cuenta": "225487",
+    "Tipo": "Corriente",
+    "Saldo Inicial": 100,
+    "Estado": true,
+    "Movimiento": 600,
+    "Saldo Disponible": 700
+}
+```
+
+Este ejemplo ilustra los datos requeridos; no representa todavía el contrato definitivo ni una respuesta ejecutada de la API.
+
+
 ## Arquitectura
 
 La solución se divide en dos microservicios independientes:
@@ -84,6 +250,39 @@ docker compose down
 
 Los cambios se integran mediante pull requests después de revisar el código y las pruebas.
 
-## Entregables
+## Entregables de la prueba
 
-El repositorio incluirá el código de los servicios, scripts de base de datos, colección Postman, pruebas automatizadas e instrucciones de ejecución.
+- [ ] Script de base de datos con entidades y esquema de datos, denominado exactamente `BaseDatos.sql`.
+- [ ] Archivo JSON de Postman para validar los endpoints, con la estructura de URL `http://{servidor}:{puerto}/api/{metodo}...{Parametros}`.
+- [ ] Si se utiliza Karate DSL, incluir el conjunto de pruebas en el proyecto Java y garantizar su ejecución junto con el resto de las pruebas. Se ha elegido Postman para la validación de endpoints; Karate es condicional.
+- [ ] Repositorio público de GitHub con todos los archivos generados y URL publicada en los comentarios del ejercicio.
+- [ ] Archivo comprimido .zip o .rar con todos los archivos generados, para subirlo en la entrega.
+- [ ] Solución desplegada y funcionamiento verificado en Docker.
+- [ ] README con todas las instrucciones necesarias para el despliegue.
+
+Repositorio de la solución: https://github.com/mangelmorenomoreno/gestor-bancario
+
+### Consideraciones de diseño propuestas
+
+| Factor | Estrategia prevista |
+| --- | --- |
+| Rendimiento | Índices en consultas por cliente, cuenta y fecha; paginación donde corresponda. |
+| Escalabilidad | Servicios independientes, sin estado de sesión local y con persistencia separada. |
+| Resiliencia | Reintentos controlados, manejo de mensajes fallidos e idempotencia en la comunicación asincrónica. |
+| Integridad | Transacciones locales, BigDecimal para importes y control de concurrencia en movimientos. |
+| Seguridad | Validación de entradas, protección de contraseñas y exclusión de datos sensibles de respuestas y eventos. |
+
+Estas estrategias son decisiones propuestas para la solución, no funcionalidades ya verificadas.
+
+### Validación del despliegue
+
+Una vez construidos los contenedores, comprobar su estado con:
+
+```bash
+docker compose ps
+docker compose logs gestor-clientes gestor-cuentas
+```
+
+Consultar los endpoints de salud de los dos servicios indicados en la sección de ejecución local. Para revisar el entorno de mensajería, ingresar al panel de RabbitMQ con las credenciales locales configuradas en el archivo `.env` o los valores de desarrollo de `.env.example`.
+
+El arranque completo y las funcionalidades de negocio están pendientes de validación.
