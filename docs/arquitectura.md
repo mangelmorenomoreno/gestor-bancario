@@ -1,76 +1,185 @@
 # Arquitectura
 
-## Organización
+## Enfoque
 
-Se mantiene un repositorio Maven multimódulo para facilitar la compilación y entrega de la prueba. Cada módulo Spring Boot genera su propio ejecutable y no depende del otro módulo.
+La solución utiliza una arquitectura hexagonal modular, con un modelo de dominio independiente y una separación explícita entre casos de uso, adaptadores y persistencia. Se mantiene un enfoque pragmático: Spring administra la inyección de dependencias y las transacciones de los casos de uso, pero las reglas del dominio se escriben en Java sin depender del framework.
 
-```text
-gestor-bancario/
-├── gestor-clientes/
-├── gestor-cuentas/
-├── database/
-├── postman/
-├── docs/
-├── docker-compose.yml
-└── pom.xml
+El repositorio Maven multimódulo facilita la compilación y entrega. Cada servicio genera un ejecutable propio; ninguno depende del artefacto Java ni de la base de datos del otro.
+
+```mermaid
+flowchart LR
+    API[Consumidor REST] --> C[Gestor Clientes]
+    API --> A[Gestor Cuentas]
+    C --> DB1[(PostgreSQL clientes)]
+    C --> MQ[RabbitMQ]
+    MQ --> A
+    A --> DB2[(PostgreSQL cuentas)]
 ```
 
-La estructura interna de cada servicio se organiza de la siguiente forma:
+## Estructura interna
 
 ```text
-crosscutting/
-    domain/
-        common/
-        request/
-        response/
-    messages/
-    persistence/
-        <entidad>/
-            entity/
-            mapper/
-            repository/
-infrastructure/
-    configuration/
-    exception/
-    main/
-modules/
-    <funcionalidad>/
-        api/
-        dataproviders/
-            jpa/
-        usecase/
+com.gestorbancario.<servicio>/
+├── domain/
+│   ├── model/
+│   ├── enums/
+│   ├── exception/
+│   └── event/                # Cuando aplique
+├── crosscutting/
+│   ├── domain/
+│   │   ├── common/
+│   │   ├── request/
+│   │   └── response/
+│   ├── messages/
+│   └── persistence/
+│       └── <entidad>/
+│           ├── entity/
+│           ├── mapper/
+│           └── repository/
+├── infrastructure/
+│   ├── configuration/
+│   ├── exception/
+│   ├── messaging/
+│   └── main/
+└── modules/
+    └── <funcionalidad>/
+        ├── api/              # O consumer, según el adaptador
+        ├── mapper/
+        ├── usecase/
+        │   └── command/      # O query
+        └── dataproviders/
+            ├── jpa/
+            └── messaging/    # Cuando aplique
 ```
 
-- `api`: controladores y contratos HTTP.
-- `usecase`: interfaces de servicio y reglas de negocio. Las transacciones se controlan en este nivel.
-- `dataproviders`: contratos para acceder a datos y servicios externos; sus implementaciones JPA delegan en repositorios y mappers.
-- `crosscutting/domain`: objetos de entrada, salida y contratos comunes.
-- `crosscutting/persistence`: entidades JPA, mappers y repositorios, organizados por entidad.
-- `infrastructure`: configuración, manejo de excepciones y arranque de la aplicación.
+| Paquete | Responsabilidad |
+| --- | --- |
+| domain | Modelos de negocio, reglas, enumeraciones, excepciones y eventos de dominio. |
+| modules/…/api | Adaptador REST, validación del contrato HTTP y construcción de respuestas. |
+| modules/…/consumer | Adaptador de entrada para eventos de integración. |
+| modules/…/mapper | Conversión entre contratos de entrada/salida y los modelos de aplicación. |
+| modules/…/usecase | Orquestación, contratos de entrada y límites transaccionales. |
+| modules/…/dataproviders | Interfaces de salida definidas en función del negocio, y sus implementaciones en subpaquetes. |
+| crosscutting/domain | DTO de transporte HTTP y contratos de presentación comunes. El nombre histórico del paquete no representa el dominio de negocio. |
+| crosscutting/persistence | Entidades JPA, repositorios y mappers de dominio a persistencia. |
+| crosscutting/messages | Mensajes de presentación; los códigos de negocio pertenecen al dominio. |
+| infrastructure | Configuración Spring, manejo HTTP de excepciones, mensajería técnica y arranque. |
 
-Los controladores no acceden a los repositorios ni exponen directamente entidades JPA. Los casos de uso dependen de contratos, no de implementaciones de persistencia. No se crea un módulo Java compartido entre los microservicios.
+## Dependencias
 
-Esta organización es modular y está inspirada en puertos y adaptadores; no pretende ser una implementación de arquitectura hexagonal estricta con un dominio independiente de todos los frameworks.
+```mermaid
+flowchart TD
+    REST[Controller / Consumer] --> UC[Contrato y caso de uso]
+    UC --> D[Modelo de dominio]
+    UC --> P[Puerto de salida: IDataProvider]
+    JPA[DataProvider JPA] -. implementa .-> P
+    MSG[Adaptador de mensajería] -. implementa .-> P
+    JPA --> R[Repository y Mapper JPA]
+    R --> E[Entity JPA]
+    JPA --> D
+    P --> D
+```
+
+- El dominio no importa Spring, JPA, DTO de transporte ni infraestructura.
+- Los casos de uso no acceden a repositorios JPA, entidades de persistencia, controladores o implementaciones concretas de los puertos.
+- Los contratos de salida son interfaces y no utilizan Request, Response ni tipos JPA.
+- Los controladores y consumidores delegan las operaciones en casos de uso; no acceden directamente a persistencia.
+- Los mappers de persistencia convierten modelos de dominio y entidades JPA; los mappers de API convierten contratos HTTP.
+- Los casos de uso pueden usar Spring para inyección y transacciones. No se pretende eliminar Spring de toda la capa de aplicación.
+- Se mantiene un servicio agrupado para operaciones CRUD sencillas; se separan casos de uso cuando una operación tenga reglas o responsabilidades propias.
+
+ArchUnit protege estas dependencias. Las reglas sobre paquetes sin clases funcionales permiten temporalmente una selección vacía durante la fase de estructura inicial. Cuando se incorporen las clases correspondientes se deberán retirar esas excepciones y ampliar la cobertura de las reglas.
 
 ## Responsabilidades
 
 | Servicio | Módulos | Base de datos |
 | --- | --- | --- |
-| gestor-clientes | clientes, personas | gestor_clientes |
-| gestor-cuentas | cuentas, movimientos, reportes | gestor_cuentas |
+| gestor-clientes | clientes; Persona forma parte del modelo de Cliente | gestor_clientes |
+| gestor-cuentas | cuentas, movimientos, clientes (referencia local), reportes | gestor_cuentas |
 
-## Comunicación
+Persona no necesita un repositorio ni una API independientes si su ciclo de vida se administra a través de Cliente.
 
-RabbitMQ será el medio de comunicación asincrónica. El servicio de cuentas mantendrá una referencia local de clientes mediante eventos. Se definirá el contrato de eventos, su versionamiento y el tratamiento de duplicados antes de implementar los consumidores.
+## Modelo y persistencia
 
-## Persistencia
+Se mantendrán representaciones independientes: Persona/PersonaEntity, Cliente/ClienteEntity, Cuenta/CuentaEntity y Movimiento/MovimientoEntity. La herencia solicitada se reflejará en el dominio y en el modelo JPA.
 
-Flyway administrará las migraciones de cada servicio. Hibernate no generará ni modificará el esquema automáticamente. Los valores monetarios utilizarán BigDecimal y el registro de movimientos y cambios de saldo se realizará en una transacción local.
+Las entidades JPA no expondrán setters generales ni usarán Lombok @Data. Los importes monetarios serán BigDecimal con precisión NUMERIC(19,2); se rechazará una escala incompatible en vez de redondear silenciosamente. Los números de cuenta se representarán como String.
 
-## Consideraciones
+Flyway administrará el esquema de cada servicio; Hibernate se configura con ddl-auto: validate. La definición de entidades, restricciones, índices y migraciones se realizará en la fase de modelo de datos.
 
-Las contraseñas no se expondrán en respuestas ni eventos. Los datos entre servicios se sincronizarán de manera eventual. Las reglas sobre corrección de movimientos, concurrencia, reintentos y reportes históricos se definirán junto con las funcionalidades y sus pruebas.
+### Movimientos
 
-## Estado
+El registro del movimiento y la actualización de saldo se harán en una única transacción local. El caso de uso solicitará la cuenta mediante un puerto de datos que permita un bloqueo pesimista de escritura. No se permitirá saldo negativo, modificación directa del saldo disponible ni movimientos de valor cero.
 
-En esta etapa se incorpora la estructura, configuración de arranque y dependencias. No se han implementado todavía los contratos REST de negocio, entidades, migraciones ni eventos.
+Se propone conservar los movimientos originales y corregirlos mediante una reversión y un nuevo registro en una misma transacción, con referencia al movimiento corregido. La corrección deberá validar el saldo resultante, evitar correcciones duplicadas y mantener los saldos históricos de los registros originales. Se definirá el contrato REST de esta operación durante su implementación.
+
+La idempotencia de solicitudes de escritura se definirá mediante una clave de operación y restricciones únicas. Las decisiones sobre fecha de operación, moneda y estado de cuenta quedarán documentadas con el modelo.
+
+### Excepciones y presentación
+
+El dominio expresa los errores con excepciones y códigos funcionales. El GlobalExceptionHandler traducirá las excepciones a respuestas HTTP sin devolver trazas internas. Para saldo insuficiente se utilizará el mensaje exacto "Saldo no disponible" y se propone HTTP 422. Las respuestas exitosas se construirán en la API; para errores se utilizará ProblemDetail. Los casos de uso no retornan ApiResponse.
+
+Las contraseñas se protegerán con BCrypt y no estarán presentes en respuestas ni eventos.
+
+## Comunicación asincrónica
+
+Se utiliza RabbitMQ con Spring AMQP. No se comparte una biblioteca Java entre los servicios; el contrato de integración se expresa como JSON versionado.
+
+```mermaid
+flowchart LR
+    U[Operación sobre Cliente] --> TX[Transacción Cliente + Outbox]
+    TX --> O[Publicador Outbox]
+    O --> E[Exchange clientes.events]
+    E --> Q[Cola cuentas.clientes.queue]
+    Q --> C[Consumidor]
+    C --> I[Transacción Inbox + ClienteReferencia]
+    Q -. errores tras reintentos .-> D[DLQ]
+```
+
+Diseño previsto:
+
+- Exchange de tipo topic, durable: clientes.events.
+- Cola durable: cuentas.clientes.queue. Routing keys: cliente.creado, cliente.actualizado y cliente.eliminado.
+- El evento incluirá eventId (UUID), eventType, schemaVersion, aggregateVersion, occurredAt y los datos mínimos de referencia del cliente (identificador, nombre y estado). La versión del agregado es diferente de la versión del contrato.
+- El evento se guardará en Outbox en la misma transacción que el cambio de cliente. El publicador marcará el registro como publicado únicamente después de confirmar el envío y verificar que el mensaje fue enrutado.
+- La proyección local y el identificador del evento procesado (Inbox) se guardarán en una misma transacción antes de confirmar el consumo. Una restricción única y la versión del agregado permitirán tratar duplicados y eventos fuera de orden.
+- La entrega será al menos una vez, con consumo idempotente; no se promete entrega exactamente una vez.
+- Se definirán reintentos limitados y una DLQ. Los eventos de clientes se enviarán como una instantánea de la referencia para poder aplicar versiones posteriores sin depender de todos los eventos previos.
+- La creación de una cuenta requerirá una referencia local de cliente activo. Si todavía no se ha sincronizado, la API deberá informar un resultado recuperable y permitir reintentar. La inactivación no borrará el historial bancario.
+
+La configuración inicial del publicador habilita confirmaciones correlacionadas y devoluciones de mensajes. La topología, las tablas y los componentes de publicación y consumo aún no están implementados.
+
+## Reportes
+
+Se utilizarán proyecciones tipadas y consultas JPA, evitando Map<String, Object> como contrato de negocio. Los rangos de fechas se tratarán como intervalos semiabiertos [inicio, fin exclusivo), con una zona horaria definida y documentada.
+
+El reporte distinguirá el saldo inicial de la cuenta, los saldos del período y el saldo después de cada movimiento. Se incluirán las cuentas sin movimientos cuando corresponda al estado de cuenta solicitado.
+
+## Pruebas
+
+Las pruebas siguen la estructura de paquetes de producción:
+
+```text
+src/test/java/com/gestorbancario/<servicio>/
+├── architecture/
+├── domain/
+├── modules/
+└── integration/
+    ├── api/
+    ├── persistence/
+    ├── messaging/
+    └── concurrency/          # Gestor Cuentas
+```
+
+- JUnit y Mockito: modelos y casos de uso.
+- ArchUnit: reglas de dependencias.
+- Testcontainers: PostgreSQL y RabbitMQ reales.
+- Maven Surefire: pruebas unitarias y de arquitectura (*Test).
+- Maven Failsafe: pruebas de integración (*IT).
+- Postman: validación funcional de los endpoints.
+
+Cada servicio tiene una prueba de arranque que consulta /actuator/health con PostgreSQL y RabbitMQ en Testcontainers. Se incorpora una prueba del mensaje de saldo insuficiente. Estas pruebas están pendientes de ejecución; no sustituyen las pruebas funcionales F5 y F6 requeridas por la evaluación.
+
+## Estado de implementación
+
+La estructura, dependencias, reglas de arquitectura, pruebas iniciales y configuración del entorno están en el PR de estructura inicial. Los modelos de negocio, entidades JPA, migraciones, endpoints, manejo HTTP de excepciones, Outbox/Inbox y reportes se implementarán en sus respectivas fases. No se han validado todavía Maven ni el arranque de Docker.

@@ -179,7 +179,9 @@ La solución se divide en dos microservicios independientes:
 
 Cada servicio administra su propia base de datos PostgreSQL. La comunicación asincrónica se realizará mediante RabbitMQ, sin acceso directo a la base de datos del otro servicio.
 
-El código se organiza por módulos funcionales, con contratos de casos de uso y proveedores de datos separados de sus implementaciones.
+El código se organiza por módulos funcionales mediante una arquitectura hexagonal modular. Se separa el modelo de dominio de las entidades JPA, los casos de uso de los adaptadores y los contratos REST de los proveedores de datos. Spring administra las transacciones de aplicación sin acoplar las reglas de dominio al framework.
+
+Se utilizarán Transactional Outbox e Inbox, consumidores idempotentes y reintentos controlados para la comunicación asincrónica. Estas funcionalidades se implementarán en las siguientes etapas.
 
 La estructura y las responsabilidades de los paquetes se describen en [Arquitectura](docs/arquitectura.md).
 
@@ -193,7 +195,8 @@ La estructura y las responsabilidades de los paquetes se describen en [Arquitect
 - RabbitMQ
 - Lombok
 - Springdoc OpenAPI
-- JUnit 5, Mockito y Testcontainers
+- JUnit 5, Mockito, Testcontainers y ArchUnit
+- Maven Surefire y Failsafe para pruebas unitarias y de integración
 - Docker y Docker Compose
 
 ## Alcance
@@ -206,21 +209,30 @@ La estructura y las responsabilidades de los paquetes se describen en [Arquitect
 - [ ] F6. Pruebas de integración.
 - [ ] F7. Validación del despliegue en contenedores.
 
-Actualmente se encuentra definida la estructura inicial de los servicios. Las funcionalidades de negocio y sus pruebas se incorporarán en las siguientes etapas.
+Actualmente se encuentra definida la estructura inicial de los servicios, con la separación del dominio y pruebas de arquitectura y arranque. Se mantiene pendiente ejecutar las pruebas y completar las funcionalidades F1 a F7.
 
 ## Ejecución local
 
 Requisitos: JDK 21 y Maven 3.9, o Docker con Docker Compose v2.
 
-Para compilar ambos servicios:
+Para compilar ambos servicios y ejecutar las pruebas unitarias y de arquitectura (sin Docker):
+
+```bash
+mvn clean test
+```
+
+Para ejecutar también las pruebas de integración con PostgreSQL y RabbitMQ mediante Testcontainers, iniciar Docker y ejecutar:
 
 ```bash
 mvn clean verify
 ```
 
-Para levantar la infraestructura y las aplicaciones:
+Las pruebas de integración se ejecutan con Maven Failsafe. La construcción de imágenes utiliza la fase package, que no inicia Testcontainers.
+
+Para validar la configuración de Docker Compose y levantar la infraestructura y las aplicaciones:
 
 ```bash
+docker compose config --quiet
 docker compose up --build -d
 ```
 
@@ -285,4 +297,4 @@ docker compose logs gestor-clientes gestor-cuentas
 
 Consultar los endpoints de salud de los dos servicios indicados en la sección de ejecución local. Para revisar el entorno de mensajería, ingresar al panel de RabbitMQ con las credenciales locales configuradas en el archivo `.env` o los valores de desarrollo de `.env.example`.
 
-El arranque completo y las funcionalidades de negocio están pendientes de validación.
+La compilación Maven, las pruebas y el arranque completo en Docker están pendientes de validación. Los modelos y funcionalidades de negocio todavía no están implementados.
