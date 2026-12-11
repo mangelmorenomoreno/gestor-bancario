@@ -1,0 +1,91 @@
+services:
+  postgres-clientes:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: gestor_clientes
+      POSTGRES_USER: ${DB_USER:-gestor}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-gestor_local}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - clientes-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  postgres-cuentas:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: gestor_cuentas
+      POSTGRES_USER: ${DB_USER:-gestor}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-gestor_local}
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - cuentas-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  rabbitmq:
+    image: rabbitmq:4.1-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-gestor}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-gestor_local}
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 10s
+      retries: 12
+
+  gestor-clientes:
+    build:
+      context: .
+      dockerfile: gestor-clientes/Dockerfile
+    environment:
+      DB_URL: jdbc:postgresql://postgres-clientes:5432/gestor_clientes
+      DB_USER: ${DB_USER:-gestor}
+      DB_PASSWORD: ${DB_PASSWORD:-gestor_local}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:-gestor}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-gestor_local}
+    ports:
+      - "127.0.0.1:8081:8081"
+    depends_on:
+      postgres-clientes:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  gestor-cuentas:
+    build:
+      context: .
+      dockerfile: gestor-cuentas/Dockerfile
+    environment:
+      DB_URL: jdbc:postgresql://postgres-cuentas:5432/gestor_cuentas
+      DB_USER: ${DB_USER:-gestor}
+      DB_PASSWORD: ${DB_PASSWORD:-gestor_local}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:-gestor}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-gestor_local}
+    ports:
+      - "127.0.0.1:8082:8082"
+    depends_on:
+      postgres-cuentas:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+volumes:
+  clientes-data:
+  cuentas-data:
+  rabbitmq-data:
