@@ -119,7 +119,7 @@ La idempotencia de solicitudes de escritura se definirá mediante una clave de o
 
 El dominio expresa los errores con excepciones y códigos funcionales. El GlobalExceptionHandler traduce las excepciones a respuestas HTTP sin devolver trazas internas. Para saldo insuficiente se utiliza el mensaje exacto "Saldo no disponible" con HTTP 422. Las respuestas exitosas se construyen en la API con ApiResponse; para errores se utiliza ProblemDetail. Los casos de uso no retornan ApiResponse.
 
-El adaptador ClaveDataProvider implementa el puerto IClaveDataProvider con BCrypt. Los casos de uso de clientes utilizarán ese contrato; no se expondrán contraseñas ni hashes en respuestas o eventos.
+El adaptador ClaveDataProvider implementa el puerto IClaveDataProvider con BCrypt. ClienteService utiliza ese contrato; no se expondrán contraseñas ni hashes en respuestas o eventos.
 
 ## Comunicación asincrónica
 
@@ -184,4 +184,4 @@ Cada servicio tiene una prueba de arranque que consulta /actuator/health con Pos
 
 ## Estado de implementación
 
-La estructura, dependencias, reglas de arquitectura, pruebas iniciales y configuración del entorno están en el PR de estructura inicial. Se incorporan modelos de negocio, entidades JPA, mappers, repositorios y migraciones iniciales. Se incorporaron los contratos comunes REST, el manejo HTTP de excepciones, OpenAPI y el adaptador BCrypt. Los endpoints, Outbox/Inbox y reportes se implementarán en sus respectivas fases. La integración continua y la publicación de imágenes se describen en [Integración continua y entornos](integracion-continua.md). La estructura inicial y el modelo de datos superaron la validación de develop. Las pruebas de integración siguen pendientes de ejecutar en test.
+La estructura, dependencias, reglas de arquitectura, pruebas iniciales y configuración del entorno están en el PR de estructura inicial. Se incorporan modelos de negocio, entidades JPA, mappers, repositorios y migraciones iniciales. Se incorporaron los contratos comunes REST, el manejo HTTP de excepciones, OpenAPI y el adaptador BCrypt. El módulo de clientes incorpora ClienteController, ClienteService, IClienteDataProvider, ClienteDataProvider y ClienteApiMapper. Las funcionalidades restantes, Outbox/Inbox y reportes se implementarán en sus respectivas fases. La integración continua y la publicación de imágenes se describen en [Integración continua y entornos](integracion-continua.md). La estructura inicial, el modelo de datos y los componentes transversales superaron la validación de develop. Las pruebas de integración siguen pendientes de ejecutar en test.
