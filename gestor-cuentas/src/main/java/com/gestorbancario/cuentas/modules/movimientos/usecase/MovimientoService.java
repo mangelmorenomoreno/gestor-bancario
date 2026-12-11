@@ -24,11 +24,12 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class MovimientoService {
+public class MovimientoService implements IMovimientoService {
 
     private final ICuentaDataProvider cuentaDataProvider;
     private final IMovimientoDataProvider movimientoDataProvider;
 
+    @Override
     @Transactional
     public MovimientoDetalle create(MovimientoCommand command) {
 
@@ -59,6 +60,7 @@ public class MovimientoService {
 
     }
 
+    @Override
     @Transactional
     public MovimientoDetalle update(Long id, MovimientoCommand command) {
 
@@ -103,6 +105,7 @@ public class MovimientoService {
 
     }
 
+    @Override
     public MovimientoDetalle findById(Long id) {
 
         return movimientoDataProvider.findDetalleById(id)
@@ -110,6 +113,7 @@ public class MovimientoService {
 
     }
 
+    @Override
     public List<MovimientoDetalle> findAll(String numeroCuenta, int page, int size) {
 
         if (page < 0 || size < 1 || size > 100) {
