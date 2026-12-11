@@ -1,0 +1,6 @@
+services:
+  gestor-clientes:
+    image: ghcr.io/mangelmorenomoreno/gestor-bancario-clientes:${GESTOR_IMAGE_TAG:-latest}
+
+  gestor-cuentas:
+    image: ghcr.io/mangelmorenomoreno/gestor-bancario-cuentas:${GESTOR_IMAGE_TAG:-latest}
