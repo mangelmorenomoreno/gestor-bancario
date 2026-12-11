@@ -1,0 +1,21 @@
+name: Publicación de imágenes - main
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publicacion-main
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    name: Validar versión estable y publicar
+    uses: ./.github/workflows/validacion-entorno.yml
+    with:
+      ambiente: main
+      publicar: true

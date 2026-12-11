@@ -1,0 +1,20 @@
+name: Validación PR - staging
+
+on:
+  pull_request:
+    branches: [staging]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-staging-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validar:
+    name: Validación staging
+    uses: ./.github/workflows/validacion-entorno.yml
+    with:
+      ambiente: staging

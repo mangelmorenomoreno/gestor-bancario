@@ -1,0 +1,20 @@
+name: Validación PR - test
+
+on:
+  pull_request:
+    branches: [test]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-test-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validar:
+    name: Validación test
+    uses: ./.github/workflows/validacion-entorno.yml
+    with:
+      ambiente: test

@@ -176,10 +176,12 @@ src/test/java/com/gestorbancario/<servicio>/
 - Testcontainers: PostgreSQL y RabbitMQ reales.
 - Maven Surefire: pruebas unitarias y de arquitectura (*Test).
 - Maven Failsafe: pruebas de integración (*IT).
+- JaCoCo: cobertura de pruebas unitarias y de integración.
+- GitHub Actions: validaciones progresivas por rama de destino del PR.
 - Postman: validación funcional de los endpoints.
 
 Cada servicio tiene una prueba de arranque que consulta /actuator/health con PostgreSQL y RabbitMQ en Testcontainers. Se incorpora una prueba del mensaje de saldo insuficiente. Estas pruebas están pendientes de ejecución; no sustituyen las pruebas funcionales F5 y F6 requeridas por la evaluación.
 
 ## Estado de implementación
 
-La estructura, dependencias, reglas de arquitectura, pruebas iniciales y configuración del entorno están en el PR de estructura inicial. Los modelos de negocio, entidades JPA, migraciones, endpoints, manejo HTTP de excepciones, Outbox/Inbox y reportes se implementarán en sus respectivas fases. No se han validado todavía Maven ni el arranque de Docker.
+La estructura, dependencias, reglas de arquitectura, pruebas iniciales y configuración del entorno están en el PR de estructura inicial. Los modelos de negocio, entidades JPA, migraciones, endpoints, manejo HTTP de excepciones, Outbox/Inbox y reportes se implementarán en sus respectivas fases. La integración continua y la publicación de imágenes se describen en [Integración continua y entornos](integracion-continua.md). Las primeras ejecuciones están pendientes de confirmación.

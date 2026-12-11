@@ -198,6 +198,7 @@ La estructura y las responsabilidades de los paquetes se describen en [Arquitect
 - JUnit 5, Mockito, Testcontainers y ArchUnit
 - Maven Surefire y Failsafe para pruebas unitarias y de integración
 - Docker y Docker Compose
+- GitHub Actions, GitHub Container Registry y JaCoCo
 
 ## Alcance
 
@@ -256,11 +257,40 @@ docker compose down
 
 ## Control de versiones
 
-- `main`: versión estable.
-- `develop`: integración de cambios.
-- `feature/*`: desarrollo de funcionalidades específicas.
+- `develop`: integración de funcionalidades.
+- `test`: validación de integración y regresión.
+- `staging`: validación del entorno completo mediante Docker.
+- `main`: versión estable y publicación de imágenes.
+- `feature/*`, `fix/*`, `hotfix/*`: ramas de trabajo.
 
-Los cambios se integran mediante pull requests después de revisar el código y las pruebas.
+El flujo de promoción se realiza mediante pull requests:
+
+```text
+feature/* → develop → test → staging → main
+```
+
+Cada rama de destino tiene sus propias validaciones. La integración continua ejecuta Maven, ArchUnit, Testcontainers, JaCoCo y, según el ambiente, Docker Compose y comprobaciones de salud. Las imágenes de main se publican en GHCR únicamente después de validar el commit integrado.
+
+Consultar [Integración continua y entornos](docs/integracion-continua.md) para revisar las reglas, evidencias y alcance de cada validación.
+
+### Ejecución con imágenes publicadas
+
+Una vez que exista una versión publicada y los paquetes sean públicos (o se haya iniciado sesión con permisos de lectura), se puede ejecutar el entorno sin compilar el código:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.ghcr.yml pull
+docker compose -f docker-compose.yml -f docker-compose.ghcr.yml up -d --no-build
+```
+
+El tag por defecto es `latest`. Se puede establecer `GESTOR_IMAGE_TAG=sha-<commit>` en el archivo .env para utilizar una versión específica.
+
+Para detener este entorno se deben utilizar los mismos dos archivos Compose:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.ghcr.yml down
+```
+
+El despliegue de validación en GitHub Actions es temporal. No se requiere un VPS ni un servidor público permanente.
 
 ## Entregables de la prueba
 
@@ -297,4 +327,4 @@ docker compose logs gestor-clientes gestor-cuentas
 
 Consultar los endpoints de salud de los dos servicios indicados en la sección de ejecución local. Para revisar el entorno de mensajería, ingresar al panel de RabbitMQ con las credenciales locales configuradas en el archivo `.env` o los valores de desarrollo de `.env.example`.
 
-La compilación Maven, las pruebas y el arranque completo en Docker están pendientes de validación. Los modelos y funcionalidades de negocio todavía no están implementados.
+La compilación Maven, las pruebas y el arranque completo en Docker se validan mediante los workflows de GitHub Actions. El resultado de la primera ejecución está pendiente de confirmación. Los modelos y funcionalidades de negocio todavía no están implementados.

@@ -48,9 +48,12 @@ services:
       retries: 12
 
   gestor-clientes:
+    image: gestor-clientes:local
     build:
       context: .
       dockerfile: gestor-clientes/Dockerfile
+      args:
+        VCS_REF: ${GESTOR_REVISION:-local}
     environment:
       DB_URL: jdbc:postgresql://postgres-clientes:5432/gestor_clientes
       DB_USER: ${DB_USER:-gestor}
@@ -67,9 +70,12 @@ services:
         condition: service_healthy
 
   gestor-cuentas:
+    image: gestor-cuentas:local
     build:
       context: .
       dockerfile: gestor-cuentas/Dockerfile
+      args:
+        VCS_REF: ${GESTOR_REVISION:-local}
     environment:
       DB_URL: jdbc:postgresql://postgres-cuentas:5432/gestor_cuentas
       DB_USER: ${DB_USER:-gestor}

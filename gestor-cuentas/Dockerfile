@@ -11,6 +11,12 @@ RUN mvn -B -pl gestor-cuentas -am clean package
 
 FROM eclipse-temurin:21-jre
 
+ARG VCS_REF=local
+
+LABEL org.opencontainers.image.source="https://github.com/mangelmorenomoreno/gestor-bancario" \
+      org.opencontainers.image.revision="${VCS_REF}" \
+      org.opencontainers.image.title="gestor-cuentas"
+
 WORKDIR /app
 
 RUN groupadd --system app && useradd --system --gid app app
