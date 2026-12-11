@@ -6,6 +6,8 @@ import com.gestorbancario.clientes.domain.exception.NotFoundException;
 import com.gestorbancario.clientes.domain.model.Cliente;
 import com.gestorbancario.clientes.modules.clientes.dataproviders.IClaveDataProvider;
 import com.gestorbancario.clientes.modules.clientes.dataproviders.IClienteDataProvider;
+import com.gestorbancario.clientes.modules.clientes.dataproviders.IEventoClienteDataProvider;
+import com.gestorbancario.clientes.domain.event.TipoEventoCliente;
 import com.gestorbancario.clientes.modules.clientes.usecase.command.ClienteCommand;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,6 +32,9 @@ class ClienteServiceTest {
     @Mock
     private IClaveDataProvider claveDataProvider;
 
+    @Mock
+    private IEventoClienteDataProvider eventoDataProvider;
+
     @InjectMocks
     private ClienteService service;
 
@@ -45,6 +50,7 @@ class ClienteServiceTest {
         assertThat(cliente.getClaveHash()).isEqualTo("hash-clave");
         assertThat(cliente.getNombre()).isEqualTo("Jose Lema");
         assertThat(cliente.isEstado()).isTrue();
+        verify(eventoDataProvider).registrar(cliente, TipoEventoCliente.CREADO);
 
     }
 
@@ -191,6 +197,7 @@ class ClienteServiceTest {
         assertThat(eliminado.isEstado()).isFalse();
         assertThat(eliminado.getId()).isEqualTo(1L);
         assertThat(eliminado.getNombre()).isEqualTo("Jose Lema");
+        verify(eventoDataProvider).registrar(eliminado, TipoEventoCliente.ELIMINADO);
 
     }
 

@@ -1,10 +1,12 @@
 package com.gestorbancario.clientes.modules.clientes.usecase;
 
+import com.gestorbancario.clientes.domain.event.TipoEventoCliente;
 import com.gestorbancario.clientes.domain.exception.ConflictException;
 import com.gestorbancario.clientes.domain.exception.NotFoundException;
 import com.gestorbancario.clientes.domain.model.Cliente;
 import com.gestorbancario.clientes.modules.clientes.dataproviders.IClaveDataProvider;
 import com.gestorbancario.clientes.modules.clientes.dataproviders.IClienteDataProvider;
+import com.gestorbancario.clientes.modules.clientes.dataproviders.IEventoClienteDataProvider;
 import com.gestorbancario.clientes.modules.clientes.usecase.command.ClienteCommand;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,6 +22,7 @@ public class ClienteService implements IClienteService {
 
     private final IClienteDataProvider clienteDataProvider;
     private final IClaveDataProvider claveDataProvider;
+    private final IEventoClienteDataProvider eventoDataProvider;
 
     @Override
     @Transactional
@@ -49,7 +52,10 @@ public class ClienteService implements IClienteService {
 
         validarIdentificacion(cliente);
 
-        return clienteDataProvider.save(cliente);
+        Cliente guardado = clienteDataProvider.save(cliente);
+        eventoDataProvider.registrar(guardado, TipoEventoCliente.CREADO);
+
+        return guardado;
 
     }
 
@@ -116,7 +122,10 @@ public class ClienteService implements IClienteService {
 
         cliente.inactivar();
 
-        return clienteDataProvider.save(cliente);
+        Cliente guardado = clienteDataProvider.save(cliente);
+        eventoDataProvider.registrar(guardado, TipoEventoCliente.ELIMINADO);
+
+        return guardado;
 
     }
 
@@ -136,7 +145,13 @@ public class ClienteService implements IClienteService {
 
         validarIdentificacion(cliente);
 
-        return clienteDataProvider.save(cliente);
+        Cliente guardado = clienteDataProvider.save(cliente);
+
+        if (guardado.getVersion() > actual.getVersion()) {
+            eventoDataProvider.registrar(guardado, TipoEventoCliente.ACTUALIZADO);
+        }
+
+        return guardado;
 
     }
 
