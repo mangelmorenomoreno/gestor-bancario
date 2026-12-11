@@ -56,3 +56,7 @@ El adaptador almacena hashes, no contraseñas cifradas reversibles. No incorpora
 Los contratos se prueban mediante MockMvc usando controladores exclusivos de pruebas. No se incorporaron endpoints de prueba en producción. El adaptador BCrypt tiene pruebas unitarias de hash, verificación y validación de longitud.
 
 Los ejemplos de este documento ilustran los contratos. El módulo de clientes está implementado; su contrato específico se describe en [Gestión de clientes](clientes.md).
+
+## Estado de cuenta
+
+El reporte utiliza la respuesta común ApiResponse con un modelo tipado que agrupa las cuentas y sus movimientos. Consultar [Estados de cuenta](reportes.md) para conocer los parámetros, la zona horaria y la interpretación de los saldos.
