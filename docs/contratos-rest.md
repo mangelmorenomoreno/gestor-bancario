@@ -49,10 +49,10 @@ Los errores 405 y otros estados estándar de Spring conservan su estado y encabe
 
 Gestor Clientes dispone de IClaveDataProvider y su adaptador ClaveDataProvider. Se utiliza BCrypt con el costo predeterminado de Spring Security (10). Se permite la clave de cuatro caracteres del ejemplo de la prueba; se rechazan claves vacías y las que superen 72 bytes UTF-8 para evitar truncamiento. No se recortan espacios de la clave original.
 
-El adaptador almacena hashes, no contraseñas cifradas reversibles. No incorpora autenticación ni autorización de usuarios: estas no forman parte del alcance explícito de la prueba. El servicio de clientes deberá utilizar el adaptador antes de persistir la clave y no devolver el hash en sus DTO.
+El adaptador almacena hashes, no contraseñas cifradas reversibles. No incorpora autenticación ni autorización de usuarios: estas no forman parte del alcance explícito de la prueba. El servicio de clientes utiliza el adaptador antes de persistir la clave y ClienteResponse no contiene el hash ni la contraseña.
 
 ## Validación
 
 Los contratos se prueban mediante MockMvc usando controladores exclusivos de pruebas. No se incorporaron endpoints de prueba en producción. El adaptador BCrypt tiene pruebas unitarias de hash, verificación y validación de longitud.
 
-Los ejemplos de este documento son contratos previstos; no son respuestas de endpoints bancarios ya disponibles.
+Los ejemplos de este documento ilustran los contratos. El módulo de clientes está implementado; su contrato específico se describe en [Gestión de clientes](clientes.md).
