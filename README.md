@@ -183,7 +183,7 @@ El código se organiza por módulos funcionales mediante una arquitectura hexago
 
 Se utilizarán Transactional Outbox e Inbox, consumidores idempotentes y reintentos controlados para la comunicación asincrónica. Estas funcionalidades se implementarán en las siguientes etapas.
 
-La estructura y las responsabilidades de los paquetes se describen en [Arquitectura](docs/arquitectura.md).
+La estructura y las responsabilidades de los paquetes se describen en [Arquitectura](docs/arquitectura.md). El [modelo de datos](docs/modelo-datos.md) describe las relaciones y restricciones de las bases PostgreSQL.
 
 ## Tecnologías
 
@@ -210,7 +210,7 @@ La estructura y las responsabilidades de los paquetes se describen en [Arquitect
 - [ ] F6. Pruebas de integración.
 - [ ] F7. Validación del despliegue en contenedores.
 
-Actualmente se encuentra definida la estructura inicial de los servicios, con la separación del dominio y pruebas de arquitectura y arranque. Se mantiene pendiente ejecutar las pruebas y completar las funcionalidades F1 a F7.
+Se cuenta con los modelos de dominio, entidades JPA, repositorios, mappers y migraciones iniciales. Se incorporaron pruebas de Cliente, Cuenta, Movimiento y persistencia. Las operaciones REST, mensajería y transacciones de los casos de uso siguen pendientes.
 
 ## Ejecución local
 
@@ -294,7 +294,7 @@ El despliegue de validación en GitHub Actions es temporal. No se requiere un VP
 
 ## Entregables de la prueba
 
-- [ ] Script de base de datos con entidades y esquema de datos, denominado exactamente `BaseDatos.sql`.
+- [ ] Script de base de datos con entidades y esquema de datos, denominado exactamente `BaseDatos.sql`. Disponible el [esquema inicial](database/BaseDatos.sql); se actualizará con las siguientes migraciones.
 - [ ] Archivo JSON de Postman para validar los endpoints, con la estructura de URL `http://{servidor}:{puerto}/api/{metodo}...{Parametros}`.
 - [ ] Si se utiliza Karate DSL, incluir el conjunto de pruebas en el proyecto Java y garantizar su ejecución junto con el resto de las pruebas. Se ha elegido Postman para la validación de endpoints; Karate es condicional.
 - [ ] Repositorio público de GitHub con todos los archivos generados y URL publicada en los comentarios del ejercicio.
@@ -327,4 +327,4 @@ docker compose logs gestor-clientes gestor-cuentas
 
 Consultar los endpoints de salud de los dos servicios indicados en la sección de ejecución local. Para revisar el entorno de mensajería, ingresar al panel de RabbitMQ con las credenciales locales configuradas en el archivo `.env` o los valores de desarrollo de `.env.example`.
 
-La compilación Maven, las pruebas y el arranque completo en Docker se validan mediante los workflows de GitHub Actions. El resultado de la primera ejecución está pendiente de confirmación. Los modelos y funcionalidades de negocio todavía no están implementados.
+La compilación Maven, las pruebas y el arranque completo en Docker se validan mediante los workflows de GitHub Actions. La estructura inicial superó las validaciones de develop. Los nuevos modelos tienen pruebas pendientes de validar en sus ambientes; las funcionalidades REST todavía no están implementadas.

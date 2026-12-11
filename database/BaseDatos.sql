@@ -87,6 +87,9 @@ CREATE INDEX idx_movimiento_cuenta_fecha ON movimiento (cuenta_id, fecha, id);
 
 COMMIT;
 \else
-\echo 'La base debe ser gestor_clientes o gestor_cuentas.'
-\quit 1
+DO $
+BEGIN
+    RAISE EXCEPTION 'La base debe ser gestor_clientes o gestor_cuentas.';
+END;
+$;
 \endif

@@ -105,7 +105,7 @@ Se mantendrán representaciones independientes: Persona/PersonaEntity, Cliente/C
 
 Las entidades JPA no expondrán setters generales ni usarán Lombok @Data. Los importes monetarios serán BigDecimal con precisión NUMERIC(19,2); se rechazará una escala incompatible en vez de redondear silenciosamente. Los números de cuenta se representarán como String.
 
-Flyway administrará el esquema de cada servicio; Hibernate se configura con ddl-auto: validate. La definición de entidades, restricciones, índices y migraciones se realizará en la fase de modelo de datos.
+Flyway administrará el esquema de cada servicio; Hibernate se configura con ddl-auto: validate. El esquema inicial, sus restricciones e índices se describen en [Modelo de datos](modelo-datos.md).
 
 ### Movimientos
 
@@ -184,4 +184,4 @@ Cada servicio tiene una prueba de arranque que consulta /actuator/health con Pos
 
 ## Estado de implementación
 
-La estructura, dependencias, reglas de arquitectura, pruebas iniciales y configuración del entorno están en el PR de estructura inicial. Los modelos de negocio, entidades JPA, migraciones, endpoints, manejo HTTP de excepciones, Outbox/Inbox y reportes se implementarán en sus respectivas fases. La integración continua y la publicación de imágenes se describen en [Integración continua y entornos](integracion-continua.md). Las primeras ejecuciones están pendientes de confirmación.
+La estructura, dependencias, reglas de arquitectura, pruebas iniciales y configuración del entorno están en el PR de estructura inicial. Se incorporan modelos de negocio, entidades JPA, mappers, repositorios y migraciones iniciales. Los endpoints, manejo HTTP de excepciones, Outbox/Inbox y reportes se implementarán en sus respectivas fases. La integración continua y la publicación de imágenes se describen en [Integración continua y entornos](integracion-continua.md). La estructura inicial superó la validación de develop; el modelo de datos se validará en los PR correspondientes.

@@ -16,8 +16,12 @@ public class Cliente extends Persona {
 
         super(id, nombre, genero, edad, identificacion, direccion, telefono);
 
+        if (version < 0) {
+            throw new IllegalArgumentException("La versión no puede ser negativa");
+        }
+
         this.clienteId = validarTexto(clienteId, "clienteId", 40);
-        this.claveHash = validarTexto(claveHash, "contraseña cifrada", 100);
+        this.claveHash = validarTexto(claveHash, "hash de contraseña", 100);
         this.estado = estado;
         this.version = version;
 
