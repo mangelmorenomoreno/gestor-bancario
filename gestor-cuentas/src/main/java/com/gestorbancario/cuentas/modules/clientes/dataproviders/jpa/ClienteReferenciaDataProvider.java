@@ -24,6 +24,13 @@ public class ClienteReferenciaDataProvider implements IClienteReferenciaDataProv
     }
 
     @Override
+    public Optional<ClienteReferencia> findByClienteIdForRead(String clienteId) {
+
+        return repository.findByClienteIdForRead(clienteId).map(mapper::toDomain);
+
+    }
+
+    @Override
     public void actualizar(ClienteReferencia cliente) {
 
         int actualizados = repository.actualizarReferencia(cliente.id(), cliente.clienteId(),

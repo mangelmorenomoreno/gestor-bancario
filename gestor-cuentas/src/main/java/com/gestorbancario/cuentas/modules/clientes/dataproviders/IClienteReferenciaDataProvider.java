@@ -8,6 +8,8 @@ public interface IClienteReferenciaDataProvider {
 
     Optional<ClienteReferencia> findByClienteId(String clienteId);
 
+    Optional<ClienteReferencia> findByClienteIdForRead(String clienteId);
+
     void actualizar(ClienteReferencia cliente);
 
 }
