@@ -31,6 +31,14 @@ public class ClienteService implements IClienteService {
                 ? UUID.randomUUID().toString()
                 : command.clienteId().strip();
 
+        if (!clienteId.matches("[a-zA-Z0-9_-]{1,40}")) {
+            throw new IllegalArgumentException("Identificador de cliente inválido");
+        }
+
+        if (command.clave() == null) {
+            throw new IllegalArgumentException("La contraseña es obligatoria");
+        }
+
         if (clienteDataProvider.findByClienteId(clienteId).isPresent()) {
             throw new ConflictException("CLIENTE_DUPLICADO", "El cliente ya existe");
         }
@@ -82,7 +90,7 @@ public class ClienteService implements IClienteService {
 
         Cliente actual = buscarParaActualizar(clienteId);
 
-        ClienteCommand cambios = new ClienteCommand(null,
+        ClienteCommand cambios = new ClienteCommand(command.clienteId(),
                 command.nombre() == null ? actual.getNombre() : command.nombre(),
                 command.genero() == null ? actual.getGenero() : command.genero(),
                 command.edad() == null ? actual.getEdad() : command.edad(),
