@@ -8,6 +8,8 @@ import com.gestorbancario.cuentas.domain.exception.NotFoundException;
 import com.gestorbancario.cuentas.domain.model.Cuenta;
 import com.gestorbancario.cuentas.domain.model.CuentaDetalle;
 import com.gestorbancario.cuentas.modules.cuentas.dataproviders.ICuentaDataProvider;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -23,6 +25,7 @@ public class CuentaDataProvider implements ICuentaDataProvider {
     private final CuentaRepository repository;
     private final ClienteReferenciaRepository clienteRepository;
     private final CuentaMapper mapper;
+    private final EntityManager entityManager;
 
     @Override
     public CuentaDetalle save(Cuenta cuenta) {
@@ -57,14 +60,14 @@ public class CuentaDataProvider implements ICuentaDataProvider {
     @Override
     public Optional<CuentaDetalle> findByNumeroCuentaForUpdate(String numeroCuenta) {
 
-        return repository.findByNumeroCuentaForUpdate(numeroCuenta).map(mapper::toDetalle);
+        return repository.findByNumeroCuentaForUpdate(numeroCuenta).map(this::refrescarCuenta);
 
     }
 
     @Override
     public Optional<CuentaDetalle> findByIdForUpdate(Long id) {
 
-        return repository.findByIdForUpdate(id).map(mapper::toDetalle);
+        return repository.findByIdForUpdate(id).map(this::refrescarCuenta);
 
     }
 
@@ -85,6 +88,14 @@ public class CuentaDataProvider implements ICuentaDataProvider {
                 : repository.findByCliente_ClienteId(clienteId, pageable);
 
         return cuentas.stream().map(mapper::toDetalle).toList();
+
+    }
+
+    private CuentaDetalle refrescarCuenta(CuentaEntity entity) {
+
+        entityManager.refresh(entity, LockModeType.PESSIMISTIC_WRITE);
+
+        return mapper.toDetalle(entity);
 
     }
 
