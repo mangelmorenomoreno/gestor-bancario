@@ -42,4 +42,24 @@ public interface MovimientoRepository extends JpaRepository<MovimientoEntity, Lo
             @Param("fin") Instant fin
     );
 
+    @Query(value = """
+            SELECT DISTINCT ON (m.cuenta_id) m.*
+            FROM movimiento m
+            JOIN cuenta c ON c.id = m.cuenta_id
+            WHERE c.cliente_id = :clienteId AND m.fecha < :inicio
+            ORDER BY m.cuenta_id, m.fecha DESC, m.id DESC
+            """, nativeQuery = true)
+    List<MovimientoEntity> findSaldosAnteriores(@Param("clienteId") Long clienteId,
+                                               @Param("inicio") Instant inicio);
+
+    @Query("""
+            SELECT m FROM MovimientoEntity m
+            WHERE m.cuenta.cliente.id = :clienteId
+              AND m.fecha >= :inicio AND m.fecha < :fin
+            ORDER BY m.cuenta.id, m.fecha, m.id
+            """)
+    List<MovimientoEntity> findByClienteYFechas(@Param("clienteId") Long clienteId,
+                                              @Param("inicio") Instant inicio,
+                                              @Param("fin") Instant fin);
+
 }

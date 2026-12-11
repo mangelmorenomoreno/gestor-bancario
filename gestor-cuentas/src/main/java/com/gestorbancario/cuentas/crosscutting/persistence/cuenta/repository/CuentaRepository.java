@@ -33,6 +33,8 @@ public interface CuentaRepository extends JpaRepository<CuentaEntity, Long> {
 
     List<CuentaEntity> findByCliente_Id(Long clienteId);
 
+    List<CuentaEntity> findByCliente_IdOrderByNumeroCuentaAsc(Long clienteId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT c FROM CuentaEntity c WHERE c.id = :id")
     Optional<CuentaEntity> findByIdForUpdate(@Param("id") Long id);
