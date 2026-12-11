@@ -34,10 +34,23 @@ jobs:
           REPOSITORIO_ORIGEN: ${{ github.event.pull_request.head.repo.full_name }}
           REPOSITORIO: ${{ github.repository }}
           REF_ACTUAL: ${{ github.ref }}
+          ACCION: ${{ github.event.action }}
+          INTEGRADO: ${{ github.event.pull_request.merged }}
+          PUBLICAR: ${{ inputs.publicar }}
         run: |
           set -euo pipefail
 
-          if [[ "$EVENTO" == "pull_request" ]]; then
+          if [[ "$PUBLICAR" == "true" ]]; then
+            [[ "$EVENTO" == "pull_request" && "$ACCION" == "closed" &&
+               "$INTEGRADO" == "true" && "$AMBIENTE" == "main" &&
+               "$DESTINO" == "main" && "$ORIGEN" == "staging" &&
+               "$REPOSITORIO_ORIGEN" == "$REPOSITORIO" &&
+               "$REF_ACTUAL" == "refs/heads/main" ]] || {
+              echo "::error::La publicación requiere un PR integrado de staging a main."
+              exit 1
+            }
+            echo "Validación del commit integrado a main."
+          elif [[ "$EVENTO" == "pull_request" ]]; then
             [[ "$DESTINO" == "$AMBIENTE" ]] || exit 1
             [[ "$REPOSITORIO_ORIGEN" == "$REPOSITORIO" ]] || {
               echo "::error::El flujo de promoción utiliza ramas del mismo repositorio."
@@ -52,8 +65,6 @@ jobs:
                 exit 1
                 ;;
             esac
-          elif [[ "$EVENTO" == "push" && "$AMBIENTE" == "main" && "$REF_ACTUAL" == "refs/heads/main" ]]; then
-            echo "Validación del commit integrado a main."
           else
             echo "::error::Evento o ambiente no permitido."
             exit 1
@@ -114,7 +125,7 @@ jobs:
           done
 
       - name: Publicar las imágenes validadas en GHCR
-        if: inputs.publicar && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: inputs.publicar && github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged && github.ref == 'refs/heads/main'
         shell: bash
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}

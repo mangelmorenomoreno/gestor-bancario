@@ -24,16 +24,16 @@ Las promociones utilizan ramas del mismo repositorio. Los PR ejecutan el código
 
 Cada ambiente tiene su propio workflow de PR. La lógica de ejecución se comparte en `validacion-entorno.yml` para evitar configuraciones duplicadas. Los PR ejecutan únicamente permisos de lectura; no publican imágenes ni utilizan credenciales de producción.
 
-No se ejecuta el pipeline en cada push a una rama de trabajo que no tenga un PR abierto. Al crear, actualizar o reabrir un PR, o marcarlo como listo para revisión, se ejecutan las validaciones de la rama de destino. Un cambio posterior cancela una validación de PR que haya quedado obsoleta.
+No se ejecuta el pipeline en cada push a una rama de trabajo que no tenga un PR abierto. Al crear, actualizar, editar o reabrir un PR, o marcarlo como listo para revisión, se ejecutan las validaciones de la rama de destino. Un cambio posterior cancela una validación de PR que haya quedado obsoleta.
 
 ## Publicación de la versión estable
 
-Al integrar código a main, el workflow `publicacion-main.yml` vuelve a validar el commit integrado, incluyendo las pruebas, la construcción de imágenes y el arranque temporal. Solo después de superar estas comprobaciones publica las mismas imágenes validadas en GHCR.
+Al cerrar un PR integrado de staging hacia main, el workflow `publicacion-main.yml` vuelve a validar el commit integrado, incluyendo las pruebas, la construcción de imágenes y el arranque temporal. Solo después de superar estas comprobaciones publica las mismas imágenes validadas en GHCR.
 
 - `ghcr.io/mangelmorenomoreno/gestor-bancario-clientes`
 - `ghcr.io/mangelmorenomoreno/gestor-bancario-cuentas`
 
-Cada imagen se etiqueta con `sha-<commit completo>` y `latest`. Se recomienda el tag del commit para reproducir una entrega determinada. El workflow no utiliza el VPS y no despliega ningún servicio permanente.
+Cada imagen se etiqueta con `sha-<commit completo>` y `latest`. Se recomienda el tag del commit para reproducir una entrega determinada. Un push directo a main no activa la publicación. El workflow no utiliza el VPS y no despliega ningún servicio permanente.
 
 La publicación utiliza el token de GitHub Actions con permisos de escritura en Packages. Después de la primera publicación, se debe verificar la visibilidad de ambos paquetes y configurarlos como públicos si se desea permitir la descarga anónima por parte del evaluador.
 
