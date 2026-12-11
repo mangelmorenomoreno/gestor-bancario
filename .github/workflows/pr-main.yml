@@ -1,0 +1,20 @@
+name: Validación PR - main
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, edited, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-main-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validar:
+    name: Validación main
+    uses: ./.github/workflows/validacion-entorno.yml
+    with:
+      ambiente: main
