@@ -63,9 +63,9 @@ PUT requiere tipoCuenta y estado. PATCH permite enviar uno de ellos; los campos 
 }
 ```
 
-El número, titular y saldo inicial son inmutables. Si se envían durante una actualización deben coincidir con sus valores actuales. No se permite editar el saldo disponible mediante estos endpoints. Las futuras operaciones de movimientos serán las únicas que alteren dicho saldo.
+El número, titular y saldo inicial son inmutables. Si se envían durante una actualización deben coincidir con sus valores actuales. No se permite editar el saldo disponible mediante estos endpoints. Las operaciones de movimientos son las únicas que alteran dicho saldo.
 
-Al crear o reactivar una cuenta se verifica el cliente activo bajo bloqueo de lectura de la referencia local. La actualización de la cuenta usa bloqueo pesimista de escritura y una transacción. Los estados de los clientes y las cuentas son independientes; inactivar un cliente no elimina ni inactiva automáticamente sus cuentas existentes. La política de movimientos se definirá en su fase.
+Al crear o reactivar una cuenta se verifica el cliente activo bajo bloqueo de lectura de la referencia local. La actualización de la cuenta usa bloqueo pesimista de escritura y una transacción. Los estados de los clientes y las cuentas son independientes; inactivar un cliente no elimina ni inactiva automáticamente sus cuentas existentes. Los movimientos requieren que la cuenta esté activa; no se bloquean por el estado del cliente, para permitir operar sobre cuentas existentes. Esta decisión puede revisarse si se exige una política de bloqueo del titular.
 
 ## Errores
 

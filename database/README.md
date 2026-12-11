@@ -2,7 +2,7 @@
 
 Cada microservicio administra su propia base PostgreSQL. Las migraciones Flyway en `src/main/resources/db/migration` son la fuente del esquema utilizado por la aplicación.
 
-El archivo [BaseDatos.sql](BaseDatos.sql) contiene el esquema de ambas bases, incluidas las migraciones V2 de Outbox e Inbox y cumple con el nombre solicitado en la prueba.
+El archivo [BaseDatos.sql](BaseDatos.sql) contiene el esquema de ambas bases, incluidas las migraciones V2 de Outbox e Inbox y V3 de control de movimientos y cumple con el nombre solicitado en la prueba.
 
 ## Ejecución habitual
 

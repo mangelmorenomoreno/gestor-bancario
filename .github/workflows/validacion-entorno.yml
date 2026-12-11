@@ -94,11 +94,11 @@ jobs:
 
       - name: Compilar y ejecutar pruebas unitarias y de arquitectura
         if: inputs.ambiente == 'develop'
-        run: mvn -B -ntp clean verify -DskipITs
+        run: bash scripts/maven-reintentos.sh -B -ntp clean verify -DskipITs
 
       - name: Ejecutar pruebas unitarias, de arquitectura e integración
         if: inputs.ambiente != 'develop'
-        run: mvn -B -ntp clean verify
+        run: bash scripts/maven-reintentos.sh -B -ntp clean verify
 
       - name: Construir imágenes y levantar entorno temporal
         if: inputs.ambiente == 'staging' || inputs.ambiente == 'main'

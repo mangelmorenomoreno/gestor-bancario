@@ -70,7 +70,7 @@ Las relaciones JPA son ManyToOne con carga LAZY, sin borrado en cascada. El domi
 - Un depósito es positivo y un retiro es negativo. No se aceptan movimientos de valor cero.
 - El saldo inicial no cambia al registrar movimientos. No se permiten sobregiros ni movimientos en cuentas inactivas.
 - El dominio construye el movimiento con el saldo resultante; la persistencia de ambos cambios se realizará en el caso de uso transaccional.
-- El repositorio permite obtener una cuenta con bloqueo pesimista. La prueba de concurrencia con transacciones independientes se incorporará al implementar el caso de uso.
+- El repositorio permite obtener una cuenta con bloqueo pesimista. El módulo de movimientos utiliza el bloqueo e incorpora una prueba de concurrencia con transacciones independientes.
 - Se conserva el número de cuenta y el teléfono como texto para preservar ceros a la izquierda.
 - Los movimientos usan Instant y TIMESTAMP WITH TIME ZONE. El rango del reporte y su zona horaria se acordarán en la fase de reportes.
 - Los índices permiten consultar cuentas por cliente y movimientos por cuenta, fecha e identificador.
@@ -85,3 +85,5 @@ La base de datos no sustituye las reglas del dominio ni garantiza por sí sola l
 ## Decisiones
 
 La prueba no especifica longitudes, catálogo de género, escala monetaria, zona horaria ni formato del identificador interno. Las longitudes, los valores MASCULINO, FEMENINO, OTRO, NO_ESPECIFICADO, la escala de dos decimales y los identificadores BIGINT son decisiones del modelo. Se utilizan identificadores ficticios para las pruebas.
+
+La migración V3 agrega clase_movimiento, movimiento_origen_id y operacion_id. Las restricciones únicas por cuenta y clave de operación, y por origen y clase, protegen la idempotencia y la corrección del historial. Consultar [Movimientos bancarios](movimientos.md).
