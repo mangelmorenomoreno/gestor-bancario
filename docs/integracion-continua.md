@@ -15,10 +15,10 @@ flowchart LR
 
 | Destino del PR | Origen permitido | Validaciones |
 | --- | --- | --- |
-| develop | feature/*, fix/*, hotfix/* | Compilación, pruebas unitarias, ArchUnit, cobertura y configuración Compose. |
+| develop | feature/*, fix/*, hotfix/* | Compilación, pruebas unitarias, ArchUnit, cobertura, configuración Compose y estructura de los entregables. |
 | test | develop | Validaciones anteriores y pruebas de integración con Testcontainers (PostgreSQL y RabbitMQ). |
-| staging | test | Validaciones anteriores, construcción de las dos imágenes, arranque de los cinco contenedores, health checks y OpenAPI. |
-| main | staging | Validaciones de staging y comprobación de artefactos e identificación de las imágenes. |
+| staging | test | Validaciones anteriores, construcción de las dos imágenes, arranque de los cinco contenedores, health checks, OpenAPI, colección Postman con Newman y sincronización real de clientes. |
+| main | staging | Validaciones de staging y comprobación de artefactos, ZIP del código fuente e identificación de las imágenes. |
 
 Las promociones utilizan ramas del mismo repositorio. Los PR ejecutan el código resultante de la combinación de la rama de origen y destino, no el de una rama aislada.
 
@@ -42,6 +42,12 @@ La publicación utiliza el token de GitHub Actions con permisos de escritura en 
 El script `scripts/maven-reintentos.sh` se utiliza en las validaciones Maven de todos los ambientes y en la construcción de ambas imágenes Docker. Realiza hasta tres intentos ante errores temporales de transferencia de dependencias (HTTP 429, 502, 503, 504 o problemas de conexión reconocidos). Las esperas son de 30 y 60 segundos y los reintentos utilizan `-U` para volver a consultar el repositorio.
 
 Los errores de compilación, las pruebas fallidas y otros errores no reconocidos conservan su resultado fallido sin reintentos. No se cambian versiones de dependencias ni se omiten verificaciones. Si se agotan los intentos, la validación falla.
+
+## Pruebas funcionales y entrega
+
+Todos los ambientes verifican el JSON de Postman y que BaseDatos.sql corresponda a las migraciones Flyway. Staging y main ejecutan Newman 6.2.1 sobre el entorno Docker recién creado, con las 36 solicitudes de la colección, y comprueban la propagación de la actualización e inactivación de un cliente y el envío de los eventos pendientes. Se conserva el resultado JUnit en target/ci/postman.xml.
+
+Main genera gestor-bancario.zip con los archivos versionados del commit validado mediante git archive y comprueba su integridad. El ZIP y su SHA-256 se incluyen en el artefacto del workflow; no contienen dependencias, secretos locales ni volúmenes de base de datos.
 
 ## Evidencias
 

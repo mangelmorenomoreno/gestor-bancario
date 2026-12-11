@@ -58,7 +58,7 @@ Rutas solicitadas: `/clientes`, `/cuentas` y `/movimientos`. Los entregables ind
 | Cuentas | POST, GET, PUT, PATCH | `/api/cuentas` |
 | Movimientos | POST, GET, PUT | `/api/movimientos` |
 
-Las rutas de detalle utilizarán un identificador. Los contratos y la semántica de actualización de movimientos se definirán durante su implementación.
+Las rutas de detalle utilizan el código de cliente, el número de cuenta o el identificador de movimiento. Las actualizaciones de movimientos preservan el registro original mediante reversos y correcciones.
 
 #### F2. Registro de movimientos
 
@@ -115,7 +115,7 @@ Los siguientes datos corresponden a los ejemplos proporcionados en la prueba. La
 | Marianela Montalvo | Amazonas y NNUU | 097548965 | 5678 | true |
 | Juan Osorio | 13 junio y Equinoccial | 098874587 | 1245 | true |
 
-El enunciado no proporciona género, edad, identificación ni clienteid para estos ejemplos. Se definirán datos adicionales de prueba al preparar la colección Postman.
+El enunciado no proporciona género, edad, identificación ni clienteid para estos ejemplos. La colección Postman utiliza los códigos CLI-001, CLI-002 y CLI-003 y datos adicionales ficticios.
 
 #### 2. Creación de cuentas de usuario
 
@@ -202,10 +202,10 @@ La estructura y las responsabilidades de los paquetes se describen en [Arquitect
 
 ## Alcance
 
-- [ ] F1. CRUD de clientes y CRU de cuentas y movimientos.
-- [ ] F2. Registro de movimientos y actualización de saldos.
-- [ ] F3. Validación de saldo disponible.
-- [ ] F4. Reporte de estado de cuenta por cliente y fechas.
+- [x] F1. CRUD de clientes y CRU de cuentas y movimientos.
+- [x] F2. Registro de movimientos y actualización de saldos.
+- [x] F3. Validación de saldo disponible.
+- [x] F4. Reporte de estado de cuenta por cliente y fechas.
 - [x] F5. Prueba unitaria de la entidad Cliente.
 - [ ] F6. Pruebas de integración.
 - [ ] F7. Validación del despliegue en contenedores.
@@ -257,6 +257,18 @@ Para detener los contenedores:
 docker compose down
 ```
 
+## Pruebas funcionales con Postman
+
+Importar los dos archivos JSON de la carpeta postman y seleccionar el ambiente local. Ejecutar la colección completa en orden con Collection Runner y un retraso de 1000 ms. Usar bases nuevas porque las solicitudes utilizan los identificadores fijos del enunciado. La colección espera la sincronización de clientes antes de crear cuentas.
+
+También se puede ejecutar mediante Newman con Node.js:
+
+```bash
+npx --yes newman@6.2.1 run postman/GestorBancario.postman_collection.json -e postman/GestorBancario.local.postman_environment.json --delay-request 1000 --bail
+```
+
+Consultar [instrucciones Postman](postman/README.md). Staging y main ejecutan las solicitudes sobre contenedores temporales y guardan el resultado de las pruebas.
+
 ## Control de versiones
 
 - `develop`: integración de funcionalidades.
@@ -296,13 +308,13 @@ El despliegue de validación en GitHub Actions es temporal. No se requiere un VP
 
 ## Entregables de la prueba
 
-- [ ] Script de base de datos con entidades y esquema de datos, denominado exactamente `BaseDatos.sql`. Disponible el [esquema actual](database/BaseDatos.sql); se actualizará con las siguientes migraciones.
-- [ ] Archivo JSON de Postman para validar los endpoints, con la estructura de URL `http://{servidor}:{puerto}/api/{metodo}...{Parametros}`.
-- [ ] Si se utiliza Karate DSL, incluir el conjunto de pruebas en el proyecto Java y garantizar su ejecución junto con el resto de las pruebas. Se ha elegido Postman para la validación de endpoints; Karate es condicional.
+- [x] Script [BaseDatos.sql](database/BaseDatos.sql) con el esquema de ambas bases.
+- [x] [Colección Postman](postman/GestorBancario.postman_collection.json) con 36 solicitudes y [ambiente local](postman/GestorBancario.local.postman_environment.json). Ejecución pendiente de validar en staging.
+- No aplica Karate DSL: se utiliza Postman.
 - [ ] Repositorio público de GitHub con todos los archivos generados y URL publicada en los comentarios del ejercicio.
 - [ ] Archivo comprimido .zip o .rar con todos los archivos generados, para subirlo en la entrega.
 - [ ] Solución desplegada y funcionamiento verificado en Docker.
-- [ ] README con todas las instrucciones necesarias para el despliegue.
+- [x] README con las instrucciones de ejecución y despliegue.
 
 Repositorio de la solución: https://github.com/mangelmorenomoreno/gestor-bancario
 
@@ -329,4 +341,4 @@ docker compose logs gestor-clientes gestor-cuentas
 
 Consultar los endpoints de salud de los dos servicios indicados en la sección de ejecución local. Para revisar el entorno de mensajería, ingresar al panel de RabbitMQ con las credenciales locales configuradas en el archivo `.env` o los valores de desarrollo de `.env.example`.
 
-La compilación Maven, las pruebas y el arranque completo en Docker se validan mediante los workflows de GitHub Actions. La estructura inicial superó las validaciones de develop. El modelo de datos superó las pruebas de develop, incluida la prueba unitaria de Cliente. Las pruebas de integración quedan pendientes de ejecutar en test. El módulo REST de clientes superó la validación de develop. La mensajería superó la validación de develop. El módulo de cuentas superó la validación de develop. Los movimientos superaron la validación de develop. El reporte se valida en su PR; la ejecución de integración y la entrega final siguen pendientes.
+La compilación Maven, las pruebas y el arranque completo en Docker se validan mediante los workflows de GitHub Actions. La estructura inicial superó las validaciones de develop. El modelo de datos superó las pruebas de develop, incluida la prueba unitaria de Cliente. Las pruebas de integración quedan pendientes de ejecutar en test. El módulo REST de clientes superó la validación de develop. La mensajería superó la validación de develop. El módulo de cuentas superó la validación de develop. Los movimientos superaron la validación de develop. El reporte superó la validación de develop. F1 a F4 están implementados y cuentan con pruebas unitarias y de contrato aprobadas; la validación integral de F6 y F7 permanece pendiente.

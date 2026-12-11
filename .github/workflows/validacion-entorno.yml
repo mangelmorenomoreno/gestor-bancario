@@ -92,6 +92,9 @@ jobs:
           docker compose config --quiet
           docker compose -f docker-compose.yml -f docker-compose.ghcr.yml config --quiet
 
+      - name: Validar estructura de los entregables
+        run: python3 scripts/validar-entregables.py
+
       - name: Compilar y ejecutar pruebas unitarias y de arquitectura
         if: inputs.ambiente == 'develop'
         run: bash scripts/maven-reintentos.sh -B -ntp clean verify -DskipITs
@@ -109,15 +112,27 @@ jobs:
         shell: bash
         run: bash scripts/validar-entorno.sh
 
+      - name: Configurar Node.js para Postman
+        if: inputs.ambiente == 'staging' || inputs.ambiente == 'main'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Ejecutar casos funcionales de Postman
+        if: inputs.ambiente == 'staging' || inputs.ambiente == 'main'
+        run: bash scripts/validar-flujo.sh
+
       - name: Validar artefactos de entrega
         if: inputs.ambiente == 'main'
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p target/entrega
+          git archive --format=zip --prefix=gestor-bancario/ --output=target/entrega/gestor-bancario.zip HEAD
+          unzip -tq target/entrega/gestor-bancario.zip
           sha256sum gestor-clientes/target/gestor-clientes-0.0.1-SNAPSHOT.jar \
             gestor-cuentas/target/gestor-cuentas-0.0.1-SNAPSHOT.jar \
-            > target/entrega/sha256.txt
+            target/entrega/gestor-bancario.zip > target/entrega/sha256.txt
           for servicio in gestor-clientes gestor-cuentas; do
             docker image inspect "$servicio:local" > "target/entrega/$servicio-image.json"
             revision="$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$servicio:local")"
