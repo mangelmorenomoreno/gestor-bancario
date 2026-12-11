@@ -136,18 +136,18 @@ flowchart LR
     Q -. errores tras reintentos .-> D[DLQ]
 ```
 
-Diseño previsto:
+Diseño de mensajería:
 
 - Exchange de tipo topic, durable: clientes.events.
 - Cola durable: cuentas.clientes.queue. Routing keys: cliente.creado, cliente.actualizado y cliente.eliminado.
-- El evento incluirá eventId (UUID), eventType, schemaVersion, aggregateVersion, occurredAt y los datos mínimos de referencia del cliente (identificador, nombre y estado). La versión del agregado es diferente de la versión del contrato.
-- El evento se guardará en Outbox en la misma transacción que el cambio de cliente. El publicador marcará el registro como publicado únicamente después de confirmar el envío y verificar que el mensaje fue enrutado.
-- La proyección local y el identificador del evento procesado (Inbox) se guardarán en una misma transacción antes de confirmar el consumo. Una restricción única y la versión del agregado permitirán tratar duplicados y eventos fuera de orden.
-- La entrega será al menos una vez, con consumo idempotente; no se promete entrega exactamente una vez.
-- Se definirán reintentos limitados y una DLQ. Los eventos de clientes se enviarán como una instantánea de la referencia para poder aplicar versiones posteriores sin depender de todos los eventos previos.
+- El evento incluye eventId (UUID), eventType, schemaVersion, aggregateVersion, occurredAt y los datos mínimos de referencia del cliente (identificador, nombre y estado). La versión del agregado es diferente de la versión del contrato.
+- El evento se guarda en Outbox en la misma transacción que el cambio de cliente. El publicador marca el registro como publicado únicamente después de confirmar el envío y verificar que el mensaje fue enrutado.
+- La proyección local y el identificador del evento procesado (Inbox) se guardan en una misma transacción antes de confirmar el consumo. Una restricción única y la versión del agregado permiten tratar duplicados y eventos fuera de orden.
+- La entrega está diseñada para ser al menos una vez, con consumo idempotente; no se promete entrega exactamente una vez.
+- El consumidor utiliza tres intentos y una DLQ. Los eventos de clientes se envían como una instantánea de la referencia para poder aplicar versiones posteriores sin depender de todos los eventos previos.
 - La creación de una cuenta requerirá una referencia local de cliente activo. Si todavía no se ha sincronizado, la API deberá informar un resultado recuperable y permitir reintentar. La inactivación no borrará el historial bancario.
 
-La configuración inicial del publicador habilita confirmaciones correlacionadas y devoluciones de mensajes. La topología, las tablas y los componentes de publicación y consumo aún no están implementados.
+La topología, Outbox, Inbox y los componentes de publicación y consumo están implementados. Consultar [Comunicación asincrónica](comunicacion-asincronica.md) para conocer su configuración, comportamiento y límites. Las pruebas con RabbitMQ y PostgreSQL aún deben ejecutarse en test.
 
 ## Reportes
 
@@ -184,4 +184,4 @@ Cada servicio tiene una prueba de arranque que consulta /actuator/health con Pos
 
 ## Estado de implementación
 
-La estructura, dependencias, reglas de arquitectura, pruebas iniciales y configuración del entorno están en el PR de estructura inicial. Se incorporan modelos de negocio, entidades JPA, mappers, repositorios y migraciones iniciales. Se incorporaron los contratos comunes REST, el manejo HTTP de excepciones, OpenAPI y el adaptador BCrypt. El módulo de clientes incorpora ClienteController, ClienteService, IClienteDataProvider, ClienteDataProvider y ClienteApiMapper. Las funcionalidades restantes, Outbox/Inbox y reportes se implementarán en sus respectivas fases. La integración continua y la publicación de imágenes se describen en [Integración continua y entornos](integracion-continua.md). La estructura inicial, el modelo de datos y los componentes transversales superaron la validación de develop. Las pruebas de integración siguen pendientes de ejecutar en test.
+La estructura, dependencias, reglas de arquitectura, pruebas iniciales y configuración del entorno están en el PR de estructura inicial. Se incorporan modelos de negocio, entidades JPA, mappers, repositorios y migraciones iniciales. Se incorporaron los contratos comunes REST, el manejo HTTP de excepciones, OpenAPI y el adaptador BCrypt. El módulo de clientes incorpora ClienteController, ClienteService, IClienteDataProvider, ClienteDataProvider y ClienteApiMapper. Se incorporan Outbox, Inbox y sincronización de clientes con RabbitMQ. Las funcionalidades REST de cuentas, movimientos y reportes se implementarán en sus respectivas fases. La integración continua y la publicación de imágenes se describen en [Integración continua y entornos](integracion-continua.md). La estructura inicial, el modelo de datos, los componentes transversales y la gestión de clientes superaron la validación de develop. Las pruebas de integración siguen pendientes de ejecutar en test.

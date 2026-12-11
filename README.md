@@ -177,11 +177,11 @@ La solución se divide en dos microservicios independientes:
 - **gestor-clientes:** administración de personas y clientes.
 - **gestor-cuentas:** administración de cuentas, movimientos y reportes.
 
-Cada servicio administra su propia base de datos PostgreSQL. La comunicación asincrónica se realizará mediante RabbitMQ, sin acceso directo a la base de datos del otro servicio.
+Cada servicio administra su propia base de datos PostgreSQL. La comunicación asincrónica se realiza mediante RabbitMQ, sin acceso directo a la base de datos del otro servicio.
 
 El código se organiza por módulos funcionales mediante una arquitectura hexagonal modular. Se separa el modelo de dominio de las entidades JPA, los casos de uso de los adaptadores y los contratos REST de los proveedores de datos. Spring administra las transacciones de aplicación sin acoplar las reglas de dominio al framework.
 
-Se utilizarán Transactional Outbox e Inbox, consumidores idempotentes y reintentos controlados para la comunicación asincrónica. Estas funcionalidades se implementarán en las siguientes etapas.
+Se implementan Transactional Outbox e Inbox, consumidores idempotentes, confirmaciones del publicador, reintentos y cola de mensajes fallidos. El contrato de eventos se describe en [Comunicación asincrónica](docs/comunicacion-asincronica.md).
 
 La estructura y las responsabilidades de los paquetes se describen en [Arquitectura](docs/arquitectura.md). El [modelo de datos](docs/modelo-datos.md) describe las relaciones y restricciones de las bases PostgreSQL.
 
@@ -210,7 +210,7 @@ La estructura y las responsabilidades de los paquetes se describen en [Arquitect
 - [ ] F6. Pruebas de integración.
 - [ ] F7. Validación del despliegue en contenedores.
 
-Se cuenta con los modelos de dominio, entidades JPA, repositorios, mappers y migraciones iniciales. Se incorporaron pruebas de Cliente, Cuenta, Movimiento y persistencia. Se integraron los contratos comunes de respuesta, el manejo global de errores y el adaptador BCrypt. El módulo de clientes incorpora CRUD REST, servicios transaccionales, validación de duplicados y eliminación lógica. Las operaciones de cuentas, movimientos, reportes y mensajería siguen pendientes.
+Se cuenta con los modelos de dominio, entidades JPA, repositorios, mappers y migraciones iniciales. Se incorporaron pruebas de Cliente, Cuenta, Movimiento y persistencia. Se integraron los contratos comunes de respuesta, el manejo global de errores y el adaptador BCrypt. El módulo de clientes incorpora CRUD REST, servicios transaccionales, validación de duplicados y eliminación lógica. El módulo de mensajería sincroniza la referencia local de clientes. Las operaciones REST de cuentas, movimientos y reportes siguen pendientes.
 
 Los formatos de respuesta y error se describen en [Contratos REST](docs/contratos-rest.md).
 
@@ -296,7 +296,7 @@ El despliegue de validación en GitHub Actions es temporal. No se requiere un VP
 
 ## Entregables de la prueba
 
-- [ ] Script de base de datos con entidades y esquema de datos, denominado exactamente `BaseDatos.sql`. Disponible el [esquema inicial](database/BaseDatos.sql); se actualizará con las siguientes migraciones.
+- [ ] Script de base de datos con entidades y esquema de datos, denominado exactamente `BaseDatos.sql`. Disponible el [esquema actual](database/BaseDatos.sql); se actualizará con las siguientes migraciones.
 - [ ] Archivo JSON de Postman para validar los endpoints, con la estructura de URL `http://{servidor}:{puerto}/api/{metodo}...{Parametros}`.
 - [ ] Si se utiliza Karate DSL, incluir el conjunto de pruebas en el proyecto Java y garantizar su ejecución junto con el resto de las pruebas. Se ha elegido Postman para la validación de endpoints; Karate es condicional.
 - [ ] Repositorio público de GitHub con todos los archivos generados y URL publicada en los comentarios del ejercicio.
@@ -329,4 +329,4 @@ docker compose logs gestor-clientes gestor-cuentas
 
 Consultar los endpoints de salud de los dos servicios indicados en la sección de ejecución local. Para revisar el entorno de mensajería, ingresar al panel de RabbitMQ con las credenciales locales configuradas en el archivo `.env` o los valores de desarrollo de `.env.example`.
 
-La compilación Maven, las pruebas y el arranque completo en Docker se validan mediante los workflows de GitHub Actions. La estructura inicial superó las validaciones de develop. El modelo de datos superó las pruebas de develop, incluida la prueba unitaria de Cliente. Las pruebas de integración quedan pendientes de ejecutar en test. El módulo REST de clientes se valida en su PR; el resto de funcionalidades se implementará en las siguientes fases.
+La compilación Maven, las pruebas y el arranque completo en Docker se validan mediante los workflows de GitHub Actions. La estructura inicial superó las validaciones de develop. El modelo de datos superó las pruebas de develop, incluida la prueba unitaria de Cliente. Las pruebas de integración quedan pendientes de ejecutar en test. El módulo REST de clientes superó la validación de develop. La mensajería se valida en su PR; las operaciones de cuentas, movimientos y reportes se incorporarán en las siguientes fases.

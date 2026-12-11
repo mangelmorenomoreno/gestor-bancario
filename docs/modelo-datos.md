@@ -59,7 +59,7 @@ erDiagram
     }
 ```
 
-ClienteReferencia es una proyección local de los datos mínimos del cliente. Su identificador corresponde al del servicio de clientes, pero no existe una clave foránea entre bases de datos. La cuenta referencia únicamente la tabla local y el movimiento referencia a su cuenta. Los eventos de RabbitMQ actualizarán la proyección en una fase posterior.
+ClienteReferencia es una proyección local de los datos mínimos del cliente. Su identificador corresponde al del servicio de clientes, pero no existe una clave foránea entre bases de datos. La cuenta referencia únicamente la tabla local y el movimiento referencia a su cuenta. Los eventos de RabbitMQ actualizan la proyección mediante Inbox y control de versión. Las migraciones V2 incorporan las tablas outbox e inbox; consultar [Comunicación asincrónica](comunicacion-asincronica.md).
 
 Las relaciones JPA son ManyToOne con carga LAZY, sin borrado en cascada. El dominio solo utiliza identificadores para relacionar los modelos.
 
