@@ -1,0 +1,1185 @@
+{
+    "info": {
+        "name": "Gestor Bancario",
+        "description": "Casos de la prueba técnica y validaciones adicionales. Ejecutar en orden sobre bases vacías. Los datos añadidos son ficticios.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "clientesUrl",
+            "value": "http://localhost:8081"
+        },
+        {
+            "key": "cuentasUrl",
+            "value": "http://localhost:8082"
+        }
+    ],
+    "item": [
+        {
+            "name": "01 - Clientes",
+            "item": [
+                {
+                    "name": "Crear Jose Lema",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Cliente creado\", function () { pm.expect(respuesta.data.clienteId === \"CLI-001\").to.be.true; });",
+                                    "pm.test(\"No expone contraseña ni hash\", function () { pm.expect(respuesta.data && !('claveHash' in respuesta.data) && !('contrasena' in respuesta.data)).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"clienteId\": \"CLI-001\",\n    \"nombre\": \"Jose Lema\",\n    \"genero\": \"MASCULINO\",\n    \"edad\": 30,\n    \"identificacion\": \"100000001\",\n    \"direccion\": \"Otavalo sn y principal\",\n    \"telefono\": \"098254785\",\n    \"contrasena\": \"1234\",\n    \"estado\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{clientesUrl}}/api/clientes"
+                    }
+                },
+                {
+                    "name": "Crear Marianela Montalvo",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Cliente creado\", function () { pm.expect(respuesta.data.clienteId === \"CLI-002\").to.be.true; });",
+                                    "pm.test(\"No expone contraseña ni hash\", function () { pm.expect(respuesta.data && !('claveHash' in respuesta.data) && !('contrasena' in respuesta.data)).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"clienteId\": \"CLI-002\",\n    \"nombre\": \"Marianela Montalvo\",\n    \"genero\": \"FEMENINO\",\n    \"edad\": 30,\n    \"identificacion\": \"100000002\",\n    \"direccion\": \"Amazonas y NNUU\",\n    \"telefono\": \"097548965\",\n    \"contrasena\": \"5678\",\n    \"estado\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{clientesUrl}}/api/clientes"
+                    }
+                },
+                {
+                    "name": "Crear Juan Osorio",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Cliente creado\", function () { pm.expect(respuesta.data.clienteId === \"CLI-003\").to.be.true; });",
+                                    "pm.test(\"No expone contraseña ni hash\", function () { pm.expect(respuesta.data && !('claveHash' in respuesta.data) && !('contrasena' in respuesta.data)).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"clienteId\": \"CLI-003\",\n    \"nombre\": \"Juan Osorio\",\n    \"genero\": \"MASCULINO\",\n    \"edad\": 30,\n    \"identificacion\": \"100000003\",\n    \"direccion\": \"13 junio y Equinoccial\",\n    \"telefono\": \"098874587\",\n    \"contrasena\": \"1245\",\n    \"estado\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{clientesUrl}}/api/clientes"
+                    }
+                },
+                {
+                    "name": "Consultar clientes",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Tres clientes del enunciado\", function () { pm.expect(respuesta.data.length === 3).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{clientesUrl}}/api/clientes?page=0&size=20"
+                    }
+                },
+                {
+                    "name": "Consultar Jose Lema",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"No expone contraseña ni hash\", function () { pm.expect(respuesta.data && !('claveHash' in respuesta.data) && !('contrasena' in respuesta.data)).to.be.true; });",
+                                    "pm.test(\"Nombre correcto\", function () { pm.expect(respuesta.data.nombre === \"Jose Lema\").to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{clientesUrl}}/api/clientes/CLI-001"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "02 - Sincronización y cuentas",
+            "item": [
+                {
+                    "name": "Esperar referencia CLI-001",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{cuentasUrl}}/api/reportes?fecha=2022-02-08,2022-02-10&cliente=CLI-001"
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const codigo = pm.response.code;",
+                                    "const clave = 'intentos-' + pm.info.requestName;",
+                                    "if (codigo === 404) {",
+                                    "    const intentos = Number(pm.collectionVariables.get(clave) || 0) + 1;",
+                                    "    pm.collectionVariables.set(clave, intentos);",
+                                    "    if (intentos < 30) {",
+                                    "        postman.setNextRequest(pm.info.requestName);",
+                                    "    } else {",
+                                    "        pm.test('Cliente sincronizado en 30 intentos', function () { pm.expect(codigo).to.equal(200); });",
+                                    "        pm.collectionVariables.unset(clave);",
+                                    "        postman.setNextRequest(null);",
+                                    "    }",
+                                    "} else {",
+                                    "    pm.collectionVariables.unset(clave);",
+                                    "    pm.test('Cliente sincronizado', function () { pm.expect(codigo).to.equal(200); });",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Esperar referencia CLI-002",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{cuentasUrl}}/api/reportes?fecha=2022-02-08,2022-02-10&cliente=CLI-002"
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const codigo = pm.response.code;",
+                                    "const clave = 'intentos-' + pm.info.requestName;",
+                                    "if (codigo === 404) {",
+                                    "    const intentos = Number(pm.collectionVariables.get(clave) || 0) + 1;",
+                                    "    pm.collectionVariables.set(clave, intentos);",
+                                    "    if (intentos < 30) {",
+                                    "        postman.setNextRequest(pm.info.requestName);",
+                                    "    } else {",
+                                    "        pm.test('Cliente sincronizado en 30 intentos', function () { pm.expect(codigo).to.equal(200); });",
+                                    "        pm.collectionVariables.unset(clave);",
+                                    "        postman.setNextRequest(null);",
+                                    "    }",
+                                    "} else {",
+                                    "    pm.collectionVariables.unset(clave);",
+                                    "    pm.test('Cliente sincronizado', function () { pm.expect(codigo).to.equal(200); });",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Esperar referencia CLI-003",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{cuentasUrl}}/api/reportes?fecha=2022-02-08,2022-02-10&cliente=CLI-003"
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const codigo = pm.response.code;",
+                                    "const clave = 'intentos-' + pm.info.requestName;",
+                                    "if (codigo === 404) {",
+                                    "    const intentos = Number(pm.collectionVariables.get(clave) || 0) + 1;",
+                                    "    pm.collectionVariables.set(clave, intentos);",
+                                    "    if (intentos < 30) {",
+                                    "        postman.setNextRequest(pm.info.requestName);",
+                                    "    } else {",
+                                    "        pm.test('Cliente sincronizado en 30 intentos', function () { pm.expect(codigo).to.equal(200); });",
+                                    "        pm.collectionVariables.unset(clave);",
+                                    "        postman.setNextRequest(null);",
+                                    "    }",
+                                    "} else {",
+                                    "    pm.collectionVariables.unset(clave);",
+                                    "    pm.test('Cliente sincronizado', function () { pm.expect(codigo).to.equal(200); });",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Crear cuenta 478758",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Saldo inicial y disponible\", function () { pm.expect(respuesta.data.saldoInicial === 2000 && respuesta.data.saldoDisponible === 2000).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"numeroCuenta\": \"478758\",\n    \"clienteId\": \"CLI-001\",\n    \"tipoCuenta\": \"AHORROS\",\n    \"saldoInicial\": 2000,\n    \"estado\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{cuentasUrl}}/api/cuentas"
+                    }
+                },
+                {
+                    "name": "Crear cuenta 225487",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Saldo inicial y disponible\", function () { pm.expect(respuesta.data.saldoInicial === 100 && respuesta.data.saldoDisponible === 100).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"numeroCuenta\": \"225487\",\n    \"clienteId\": \"CLI-002\",\n    \"tipoCuenta\": \"CORRIENTE\",\n    \"saldoInicial\": 100,\n    \"estado\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{cuentasUrl}}/api/cuentas"
+                    }
+                },
+                {
+                    "name": "Crear cuenta 495878",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Saldo inicial y disponible\", function () { pm.expect(respuesta.data.saldoInicial === 0 && respuesta.data.saldoDisponible === 0).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"numeroCuenta\": \"495878\",\n    \"clienteId\": \"CLI-003\",\n    \"tipoCuenta\": \"AHORROS\",\n    \"saldoInicial\": 0,\n    \"estado\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{cuentasUrl}}/api/cuentas"
+                    }
+                },
+                {
+                    "name": "Crear cuenta 496825",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Saldo inicial y disponible\", function () { pm.expect(respuesta.data.saldoInicial === 540 && respuesta.data.saldoDisponible === 540).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"numeroCuenta\": \"496825\",\n    \"clienteId\": \"CLI-002\",\n    \"tipoCuenta\": \"AHORROS\",\n    \"saldoInicial\": 540,\n    \"estado\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{cuentasUrl}}/api/cuentas"
+                    }
+                },
+                {
+                    "name": "Crear cuenta 585545",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Saldo inicial y disponible\", function () { pm.expect(respuesta.data.saldoInicial === 1000 && respuesta.data.saldoDisponible === 1000).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"numeroCuenta\": \"585545\",\n    \"clienteId\": \"CLI-001\",\n    \"tipoCuenta\": \"CORRIENTE\",\n    \"saldoInicial\": 1000,\n    \"estado\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{cuentasUrl}}/api/cuentas"
+                    }
+                },
+                {
+                    "name": "Consultar cuentas de Jose",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Dos cuentas\", function () { pm.expect(respuesta.data.length === 2).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{cuentasUrl}}/api/cuentas?clienteId=CLI-001"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "03 - Movimientos",
+            "item": [
+                {
+                    "name": "Movimiento 478758",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Saldo resultante\", function () { pm.expect(respuesta.data.saldo === 1425).to.be.true; });",
+                                    "pm.collectionVariables.set(\"mov-478758\", respuesta.data.id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "ejemplo-478758"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"numeroCuenta\": \"478758\",\n    \"valor\": -575,\n    \"fecha\": \"2022-02-10T12:00:00Z\",\n    \"tipoMovimiento\": \"RETIRO\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{cuentasUrl}}/api/movimientos"
+                    }
+                },
+                {
+                    "name": "Movimiento 225487",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Saldo resultante\", function () { pm.expect(respuesta.data.saldo === 700).to.be.true; });",
+                                    "pm.collectionVariables.set(\"mov-225487\", respuesta.data.id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "ejemplo-225487"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"numeroCuenta\": \"225487\",\n    \"valor\": 600,\n    \"fecha\": \"2022-02-10T12:00:00Z\",\n    \"tipoMovimiento\": \"DEPOSITO\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{cuentasUrl}}/api/movimientos"
+                    }
+                },
+                {
+                    "name": "Movimiento 495878",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Saldo resultante\", function () { pm.expect(respuesta.data.saldo === 150).to.be.true; });",
+                                    "pm.collectionVariables.set(\"mov-495878\", respuesta.data.id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "ejemplo-495878"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"numeroCuenta\": \"495878\",\n    \"valor\": 150,\n    \"fecha\": \"2022-02-10T12:00:00Z\",\n    \"tipoMovimiento\": \"DEPOSITO\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{cuentasUrl}}/api/movimientos"
+                    }
+                },
+                {
+                    "name": "Movimiento 496825",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Saldo resultante\", function () { pm.expect(respuesta.data.saldo === 0).to.be.true; });",
+                                    "pm.collectionVariables.set(\"mov-496825\", respuesta.data.id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "ejemplo-496825"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"numeroCuenta\": \"496825\",\n    \"valor\": -540,\n    \"fecha\": \"2022-02-08T12:00:00Z\",\n    \"tipoMovimiento\": \"RETIRO\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{cuentasUrl}}/api/movimientos"
+                    }
+                },
+                {
+                    "name": "Repetir retiro sin duplicar",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Mismo movimiento\", function () { pm.expect(respuesta.data.id === Number(pm.collectionVariables.get(\"mov-478758\")) && respuesta.data.saldo === 1425).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "ejemplo-478758"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"numeroCuenta\": \"478758\",\n    \"valor\": -575,\n    \"fecha\": \"2022-02-10T12:00:00Z\",\n    \"tipoMovimiento\": \"RETIRO\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{cuentasUrl}}/api/movimientos"
+                    }
+                },
+                {
+                    "name": "Saldo insuficiente",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 422\", function () { pm.response.to.have.status(422); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Mensaje exacto\", function () { pm.expect(respuesta.detail === \"Saldo no disponible\").to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "retiro-sin-saldo"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"numeroCuenta\": \"496825\",\n    \"valor\": -1\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{cuentasUrl}}/api/movimientos"
+                    }
+                },
+                {
+                    "name": "Verificar saldo no modificado",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Saldo cero\", function () { pm.expect(respuesta.data.saldoDisponible === 0).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{cuentasUrl}}/api/cuentas/496825"
+                    }
+                },
+                {
+                    "name": "Consultar movimiento",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Retiro original\", function () { pm.expect(respuesta.data.valor === -575 && respuesta.data.saldo === 1425).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{cuentasUrl}}/api/movimientos/{{mov-478758}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "04 - Estado de cuenta",
+            "item": [
+                {
+                    "name": "Reporte Marianela",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Titular y dos cuentas\", function () { pm.expect(respuesta.data.cliente === \"Marianela Montalvo\" && respuesta.data.cuentas.length === 2).to.be.true; });",
+                                    "pm.test(\"Cuenta corriente\", function () { pm.expect(respuesta.data.cuentas[0].numeroCuenta === \"225487\" && respuesta.data.cuentas[0].saldoFinPeriodo === 700 && respuesta.data.cuentas[0].movimientos[0].valor === 600).to.be.true; });",
+                                    "pm.test(\"Cuenta ahorros\", function () { pm.expect(respuesta.data.cuentas[1].numeroCuenta === \"496825\" && respuesta.data.cuentas[1].saldoFinPeriodo === 0 && respuesta.data.cuentas[1].movimientos[0].valor === -540).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{cuentasUrl}}/api/reportes?fecha=2022-02-08,2022-02-10&cliente=CLI-002"
+                    }
+                },
+                {
+                    "name": "Rango inválido",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                                    "const respuesta = pm.response.json();"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{cuentasUrl}}/api/reportes?fecha=2022-02-10,2022-02-08&cliente=CLI-002"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "05 - Actualizaciones y validaciones",
+            "item": [
+                {
+                    "name": "Crear cliente auxiliar",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"No expone contraseña ni hash\", function () { pm.expect(respuesta.data && !('claveHash' in respuesta.data) && !('contrasena' in respuesta.data)).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"clienteId\": \"CLI-004\",\n    \"nombre\": \"Cliente de prueba\",\n    \"genero\": \"OTRO\",\n    \"edad\": 30,\n    \"identificacion\": \"100000004\",\n    \"direccion\": \"Dirección de prueba\",\n    \"telefono\": \"098000000\",\n    \"contrasena\": \"1234\",\n    \"estado\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{clientesUrl}}/api/clientes"
+                    }
+                },
+                {
+                    "name": "Actualizar cliente",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Nombre actualizado\", function () { pm.expect(respuesta.data.nombre === \"Cliente actualizado\").to.be.true; });",
+                                    "pm.test(\"No expone contraseña ni hash\", function () { pm.expect(respuesta.data && !('claveHash' in respuesta.data) && !('contrasena' in respuesta.data)).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"clienteId\": \"CLI-004\",\n    \"nombre\": \"Cliente actualizado\",\n    \"genero\": \"OTRO\",\n    \"edad\": 30,\n    \"identificacion\": \"100000004\",\n    \"direccion\": \"Dirección de prueba\",\n    \"telefono\": \"098000000\",\n    \"contrasena\": null,\n    \"estado\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{clientesUrl}}/api/clientes/CLI-004"
+                    }
+                },
+                {
+                    "name": "Actualizar teléfono",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Teléfono actualizado\", function () { pm.expect(respuesta.data.telefono === \"098111111\").to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"telefono\": \"098111111\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{clientesUrl}}/api/clientes/CLI-004"
+                    }
+                },
+                {
+                    "name": "Cliente duplicado",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+                                    "const respuesta = pm.response.json();"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"clienteId\": \"CLI-004\",\n    \"nombre\": \"Cliente de prueba\",\n    \"genero\": \"OTRO\",\n    \"edad\": 30,\n    \"identificacion\": \"100000004\",\n    \"direccion\": \"Dirección de prueba\",\n    \"telefono\": \"098000000\",\n    \"contrasena\": \"1234\",\n    \"estado\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{clientesUrl}}/api/clientes"
+                    }
+                },
+                {
+                    "name": "Eliminar cliente de forma lógica",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Cliente inactivo\", function () { pm.expect(respuesta.data.estado === false).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": "{{clientesUrl}}/api/clientes/CLI-004"
+                    }
+                },
+                {
+                    "name": "Consultar cliente inactivo",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Conserva registro\", function () { pm.expect(respuesta.data.estado === false).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{clientesUrl}}/api/clientes/CLI-004"
+                    }
+                },
+                {
+                    "name": "Actualizar cuenta",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Conserva saldo\", function () { pm.expect(respuesta.data.tipoCuenta === \"AHORROS\" && respuesta.data.saldoDisponible === 1000).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"tipoCuenta\": \"AHORROS\",\n    \"estado\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{cuentasUrl}}/api/cuentas/585545"
+                    }
+                },
+                {
+                    "name": "Inactivar cuenta",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Cuenta inactiva\", function () { pm.expect(respuesta.data.estado === false).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"estado\": false\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{cuentasUrl}}/api/cuentas/585545"
+                    }
+                },
+                {
+                    "name": "Reactivar cuenta",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Cuenta activa\", function () { pm.expect(respuesta.data.estado === true).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"estado\": true,\n    \"tipoCuenta\": \"CORRIENTE\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{cuentasUrl}}/api/cuentas/585545"
+                    }
+                },
+                {
+                    "name": "Corregir retiro Jose",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Corrección y saldo\", function () { pm.expect(respuesta.data.claseMovimiento === \"CORRECCION\" && respuesta.data.saldo === 1700).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "correccion-jose"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"valor\": -300\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{cuentasUrl}}/api/movimientos/{{mov-478758}}"
+                    }
+                },
+                {
+                    "name": "Consultar historial de corrección",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                                    "const respuesta = pm.response.json();",
+                                    "pm.test(\"Tres registros\", function () { pm.expect(respuesta.data.length === 3).to.be.true; });",
+                                    "pm.test(\"Conserva original\", function () { pm.expect(respuesta.data.some(m => m.claseMovimiento === \"NORMAL\" && m.valor === -575)).to.be.true; });",
+                                    "pm.test(\"Conserva reverso\", function () { pm.expect(respuesta.data.some(m => m.claseMovimiento === \"REVERSO\" && m.valor === 575)).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{cuentasUrl}}/api/movimientos?numeroCuenta=478758"
+                    }
+                },
+                {
+                    "name": "Cuenta inexistente",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+                                    "const respuesta = pm.response.json();"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{cuentasUrl}}/api/cuentas/999999"
+                    }
+                }
+            ]
+        }
+    ]
+}
