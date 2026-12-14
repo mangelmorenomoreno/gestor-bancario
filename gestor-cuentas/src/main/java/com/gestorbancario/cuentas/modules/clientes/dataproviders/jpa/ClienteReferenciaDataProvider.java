@@ -7,11 +7,11 @@ import com.gestorbancario.cuentas.modules.clientes.dataproviders.IClienteReferen
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
-@Component
+@Repository
 @RequiredArgsConstructor
 public class ClienteReferenciaDataProvider implements IClienteReferenciaDataProvider {
 
