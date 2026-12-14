@@ -75,7 +75,7 @@ La configuración del listener contempla tres intentos con espera inicial de un 
 - La referencia de cuentas es eventualmente consistente. La API de cuentas verifica la existencia y estado de la referencia local al crear o reactivar una cuenta; la información puede tardar en llegar. Si la referencia no existe, devuelve 409 CLIENTE_NO_SINCRONIZADO.
 - No se promete entrega exactamente una vez, ni orden global de eventos.
 - La cola de errores y las tablas de mensajería deben supervisarse. El reproceso operativo y la limpieza periódica de registros históricos no se automatizan en esta fase.
-- Las pruebas unitarias cubren confirmación, fallo de publicación, validación de mensajes y duplicados. Las pruebas de integración cubren publicación real, rollback, recepción fuera de orden y envío a DLQ. Las pruebas de integración quedan pendientes de ejecutar en el ambiente test.
+- Las pruebas unitarias cubren confirmación, fallo de publicación, validación de mensajes y duplicados. Las pruebas de integración cubren publicación real, rollback, recepción fuera de orden y envío a DLQ. La validación completa de la versión de aplicación del 14 de diciembre de 2026 finalizó correctamente: [GitHub Actions](https://github.com/mangelmorenomoreno/gestor-bancario/actions/runs/49285065982).
 
 ## Consultas de diagnóstico
 

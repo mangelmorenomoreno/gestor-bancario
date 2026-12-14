@@ -88,7 +88,7 @@ flowchart TD
 - Los casos de uso pueden usar Spring para inyección y transacciones. No se pretende eliminar Spring de toda la capa de aplicación.
 - Se mantiene un servicio agrupado para operaciones CRUD sencillas; se separan casos de uso cuando una operación tenga reglas o responsabilidades propias.
 
-ArchUnit protege estas dependencias. Las reglas sobre paquetes sin clases funcionales permiten temporalmente una selección vacía durante la fase de estructura inicial. Cuando se incorporen las clases correspondientes se deberán retirar esas excepciones y ampliar la cobertura de las reglas.
+ArchUnit protege estas dependencias mediante siete reglas por microservicio. Los repositorios y los DataProviders JPA tienen @Repository de forma explícita.
 
 ## Responsabilidades
 
@@ -101,25 +101,25 @@ Persona no necesita un repositorio ni una API independientes si su ciclo de vida
 
 ## Modelo y persistencia
 
-Se mantendrán representaciones independientes: Persona/PersonaEntity, Cliente/ClienteEntity, Cuenta/CuentaEntity y Movimiento/MovimientoEntity. La herencia solicitada se reflejará en el dominio y en el modelo JPA.
+Se mantienen representaciones independientes: Persona/PersonaEntity, Cliente/ClienteEntity, Cuenta/CuentaEntity y Movimiento/MovimientoEntity. La herencia solicitada se refleja en el dominio y en el modelo JPA.
 
-Las entidades JPA no expondrán setters generales ni usarán Lombok @Data. Los importes monetarios serán BigDecimal con precisión NUMERIC(19,2); se rechazará una escala incompatible en vez de redondear silenciosamente. Los números de cuenta se representarán como String.
+Las entidades JPA no exponen setters generales ni usan Lombok @Data. Los importes monetarios son BigDecimal con precisión NUMERIC(19,2); se rechaza una escala incompatible en vez de redondear silenciosamente. Los números de cuenta se representan como String.
 
-Flyway administrará el esquema de cada servicio; Hibernate se configura con ddl-auto: validate. El esquema inicial, sus restricciones e índices se describen en [Modelo de datos](modelo-datos.md).
+Flyway administra el esquema de cada servicio; Hibernate se configura con ddl-auto: validate. El esquema inicial, sus restricciones e índices se describen en [Modelo de datos](modelo-datos.md).
 
 ### Movimientos
 
-El registro del movimiento y la actualización de saldo se harán en una única transacción local. El caso de uso solicitará la cuenta mediante un puerto de datos que permita un bloqueo pesimista de escritura. No se permitirá saldo negativo, modificación directa del saldo disponible ni movimientos de valor cero.
+El registro del movimiento y la actualización de saldo se realizan en una única transacción local. El caso de uso solicita la cuenta mediante un puerto de datos que permita un bloqueo pesimista de escritura. No se permite saldo negativo, modificación directa del saldo disponible ni movimientos de valor cero.
 
-Se propone conservar los movimientos originales y corregirlos mediante una reversión y un nuevo registro en una misma transacción, con referencia al movimiento corregido. La corrección deberá validar el saldo resultante, evitar correcciones duplicadas y mantener los saldos históricos de los registros originales. Se definirá el contrato REST de esta operación durante su implementación.
+Se conservan los movimientos originales y se corrigen mediante una reversión y un nuevo registro en una misma transacción, con referencia al movimiento corregido. La corrección valida el saldo resultante, evita correcciones duplicadas y mantiene los saldos históricos de los registros originales. El contrato REST se describe en [Movimientos bancarios](movimientos.md).
 
-La idempotencia de solicitudes de escritura se definirá mediante una clave de operación y restricciones únicas. Las decisiones sobre fecha de operación, moneda y estado de cuenta quedarán documentadas con el modelo.
+La idempotencia de movimientos se implementa mediante una clave de operación y restricciones únicas. Las decisiones sobre fecha y estado de cuenta se describen en el contrato de movimientos.
 
 ### Excepciones y presentación
 
 El dominio expresa los errores con excepciones y códigos funcionales. El GlobalExceptionHandler traduce las excepciones a respuestas HTTP sin devolver trazas internas. Para saldo insuficiente se utiliza el mensaje exacto "Saldo no disponible" con HTTP 422. Las respuestas exitosas se construyen en la API con ApiResponse; para errores se utiliza ProblemDetail. Los casos de uso no retornan ApiResponse.
 
-El adaptador ClaveDataProvider implementa el puerto IClaveDataProvider con BCrypt. ClienteService utiliza ese contrato; no se expondrán contraseñas ni hashes en respuestas o eventos.
+El adaptador ClaveDataProvider implementa el puerto IClaveDataProvider con BCrypt. ClienteService utiliza ese contrato; no se exponen contraseñas ni hashes en respuestas o eventos.
 
 ## Comunicación asincrónica
 
@@ -145,9 +145,9 @@ Diseño de mensajería:
 - La proyección local y el identificador del evento procesado (Inbox) se guardan en una misma transacción antes de confirmar el consumo. Una restricción única y la versión del agregado permiten tratar duplicados y eventos fuera de orden.
 - La entrega está diseñada para ser al menos una vez, con consumo idempotente; no se promete entrega exactamente una vez.
 - El consumidor utiliza tres intentos y una DLQ. Los eventos de clientes se envían como una instantánea de la referencia para poder aplicar versiones posteriores sin depender de todos los eventos previos.
-- La creación o reactivación de una cuenta requiere una referencia local de cliente activo. Si todavía no se ha sincronizado, la API devuelve HTTP 409 con CLIENTE_NO_SINCRONIZADO, permitiendo reintentar. La inactivación no borrará el historial bancario.
+- La creación o reactivación de una cuenta requiere una referencia local de cliente activo. Si todavía no se ha sincronizado, la API devuelve HTTP 409 con CLIENTE_NO_SINCRONIZADO, permitiendo reintentar. La inactivación no borra el historial bancario.
 
-La topología, Outbox, Inbox y los componentes de publicación y consumo están implementados. Consultar [Comunicación asincrónica](comunicacion-asincronica.md) para conocer su configuración, comportamiento y límites. Las pruebas con RabbitMQ y PostgreSQL aún deben ejecutarse en test.
+La topología, Outbox, Inbox y los componentes de publicación y consumo están implementados. Consultar [Comunicación asincrónica](comunicacion-asincronica.md) para conocer su configuración, comportamiento y límites. La validación completa de la versión de aplicación del 14 de diciembre de 2026 finalizó correctamente: [GitHub Actions](https://github.com/mangelmorenomoreno/gestor-bancario/actions/runs/49285065982).
 
 ## Reportes
 
@@ -180,8 +180,10 @@ src/test/java/com/gestorbancario/<servicio>/
 - GitHub Actions: validaciones progresivas por rama de destino del PR.
 - Postman: validación funcional de los endpoints.
 
-Cada servicio tiene una prueba de arranque que consulta /actuator/health con PostgreSQL y RabbitMQ en Testcontainers. Se incorpora una prueba del mensaje de saldo insuficiente. Estas pruebas están pendientes de ejecución; no sustituyen las pruebas funcionales F5 y F6 requeridas por la evaluación.
+Cada servicio tiene una prueba de arranque que consulta /actuator/health con PostgreSQL y RabbitMQ en Testcontainers. Se incorpora una prueba del mensaje de saldo insuficiente. Las pruebas unitarias y de integración están aprobadas; F5 y F6 se encuentran validados.
 
 ## Estado de implementación
 
-La estructura, dependencias, reglas de arquitectura, pruebas iniciales y configuración del entorno están en el PR de estructura inicial. Se incorporan modelos de negocio, entidades JPA, mappers, repositorios y migraciones iniciales. Se incorporaron los contratos comunes REST, el manejo HTTP de excepciones, OpenAPI y el adaptador BCrypt. El módulo de clientes incorpora ClienteController, ClienteService, IClienteDataProvider, ClienteDataProvider y ClienteApiMapper. Se incorporan Outbox, Inbox y sincronización de clientes con RabbitMQ. El módulo de cuentas incorpora sus controladores, casos de uso y proveedores de datos, con consulta de referencias locales y bloqueo durante actualizaciones. El módulo de movimientos incorpora registro, consulta y corrección con transacciones, bloqueo pesimista e idempotencia. Se incorpora el reporte de estado de cuenta con su controlador, servicio, proveedor de datos y pruebas. La integración continua y la publicación de imágenes se describen en [Integración continua y entornos](integracion-continua.md). La estructura inicial, el modelo de datos, los componentes transversales, la gestión de clientes, la comunicación asincrónica, la gestión de cuentas y los movimientos superaron la validación de develop. Las pruebas de integración siguen pendientes de ejecutar en test.
+Los módulos de clientes, cuentas, movimientos y reportes, la mensajería asincrónica y los componentes transversales están implementados. Los requerimientos F1 a F7 se encuentran validados. La validación completa de la versión de aplicación del 14 de diciembre de 2026 finalizó correctamente: [GitHub Actions](https://github.com/mangelmorenomoreno/gestor-bancario/actions/runs/49285065982).
+
+Consultar el [README](../README.md) para la ejecución, los resultados y la entrega actualizada.

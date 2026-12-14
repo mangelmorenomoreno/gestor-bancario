@@ -76,4 +76,4 @@ Las restricciones únicas de PostgreSQL protegen también frente a creaciones si
 
 ## Pruebas
 
-ClienteServiceTest valida las reglas del servicio con proveedores simulados. ClienteControllerTest valida el contrato REST con MockMvc. ClienteApiIT verifica el ciclo de vida completo con PostgreSQL y RabbitMQ en Testcontainers y el hash almacenado. Las pruebas de integración se ejecutan en test; no se consideran superadas hasta comprobar su resultado.
+ClienteServiceTest valida las reglas del servicio con proveedores simulados. ClienteControllerTest valida el contrato REST con MockMvc. ClienteApiIT verifica el ciclo de vida completo con PostgreSQL y RabbitMQ en Testcontainers y el hash almacenado. La validación completa de la versión de aplicación del 14 de diciembre de 2026 finalizó correctamente: [GitHub Actions](https://github.com/mangelmorenomoreno/gestor-bancario/actions/runs/49285065982).

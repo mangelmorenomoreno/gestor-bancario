@@ -105,4 +105,4 @@ ReporteService ejecuta una transacción de lectura REPEATABLE_READ. ReporteDataP
 
 ReporteServiceTest cubre el ejemplo del enunciado, saldos históricos, cuentas sin operaciones, cliente inactivo y validación de parámetros. ReporteControllerTest comprueba el contrato HTTP. ReporteApiIT utiliza PostgreSQL y RabbitMQ con Testcontainers y verifica el ejemplo de Marianela, el aislamiento por cliente, los límites inclusivos del período y las cuentas sin movimientos.
 
-Las pruebas de integración quedan pendientes de ejecución en test. El JSON anterior describe el contrato, no es una captura de una ejecución.
+La validación completa de la versión de aplicación del 14 de diciembre de 2026 finalizó correctamente: [GitHub Actions](https://github.com/mangelmorenomoreno/gestor-bancario/actions/runs/49285065982). El JSON anterior describe el contrato, no es una captura de una ejecución.

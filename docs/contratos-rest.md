@@ -4,7 +4,7 @@ Los controladores construyen las respuestas de la API. Los servicios y proveedor
 
 ## Respuestas exitosas
 
-Se utiliza ApiResponse con el código funcional, mensaje, resultado y fecha UTC. Los controladores devolverán HTTP 201 al crear recursos, 200 al consultar y actualizar, y 200 al eliminar cuando se devuelva un cuerpo de confirmación. Ejemplo ilustrativo:
+Se utiliza ApiResponse con el código funcional, mensaje, resultado y fecha UTC. Los controladores devuelven HTTP 201 al crear recursos, 200 al consultar y actualizar, y 200 al eliminar cuando se devuelva un cuerpo de confirmación. Ejemplo ilustrativo:
 
 ```json
 {

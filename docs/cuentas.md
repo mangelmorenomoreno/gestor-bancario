@@ -81,4 +81,4 @@ Si el cliente todavía no existe en la referencia local, se puede reintentar cua
 
 CuentaServiceTest cubre creación, consultas, duplicados, referencia local activa y preservación de saldos. CuentaControllerTest comprueba las respuestas REST y las validaciones. CuentaApiIT utiliza PostgreSQL y RabbitMQ con Testcontainers, envía un evento real al consumidor y valida creación, consulta y actualización de cuentas.
 
-Las pruebas unitarias se ejecutan en develop. Las de integración se ejecutarán en test. Los ejemplos del documento describen el contrato y no constituyen evidencia de una ejecución.
+La validación completa de la versión de aplicación del 14 de diciembre de 2026 finalizó correctamente: [GitHub Actions](https://github.com/mangelmorenomoreno/gestor-bancario/actions/runs/49285065982). Los ejemplos del documento describen el contrato y no constituyen evidencia de una ejecución.

@@ -89,4 +89,4 @@ El error de saldo insuficiente conserva exactamente el texto "Saldo no disponibl
 
 MovimientoServiceTest verifica reglas y llamadas de persistencia. MovimientoControllerTest verifica el contrato REST. MovimientoApiIT comprueba los cuatro movimientos del enunciado, saldo insuficiente, idempotencia, corrección, rollback y dos retiros concurrentes que compiten por un saldo de 100. Solo uno de los retiros de 75 debe completarse.
 
-Las pruebas de integración deben ejecutarse en test. Los ejemplos de esta documentación no constituyen resultados de ejecución.
+La validación completa de la versión de aplicación del 14 de diciembre de 2026 finalizó correctamente: [GitHub Actions](https://github.com/mangelmorenomoreno/gestor-bancario/actions/runs/49285065982). Los ejemplos de esta documentación no constituyen resultados de ejecución.

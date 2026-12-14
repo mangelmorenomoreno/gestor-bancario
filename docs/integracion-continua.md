@@ -33,9 +33,9 @@ Al cerrar un PR integrado de staging hacia main, el workflow `publicacion-main.y
 - `ghcr.io/mangelmorenomoreno/gestor-bancario-clientes`
 - `ghcr.io/mangelmorenomoreno/gestor-bancario-cuentas`
 
-Cada imagen se etiqueta con `sha-<commit completo>` y `latest`. Se recomienda el tag del commit para reproducir una entrega determinada. Un push directo a main no activa la publicación. El workflow no utiliza el VPS y no despliega ningún servicio permanente.
+Cada imagen se etiqueta con `sha-<commit completo>` y `latest`. Se recomienda el tag del commit para reproducir una entrega determinada. Un push directo a main no activa la publicación. Los ajustes exclusivamente documentales se pueden realizar directamente en main, sin generar nuevas imágenes; el tag de aplicación conserva el commit que fue validado. El workflow no utiliza el VPS y no despliega ningún servicio permanente.
 
-La publicación utiliza el token de GitHub Actions con permisos de escritura en Packages. Después de la primera publicación, se debe verificar la visibilidad de ambos paquetes y configurarlos como públicos si se desea permitir la descarga anónima por parte del evaluador.
+La publicación utiliza el token de GitHub Actions con permisos de escritura en Packages. La publicación de ambos paquetes está verificada en [GitHub Actions](https://github.com/mangelmorenomoreno/gestor-bancario/actions/runs/49285065982). La descarga anónima requiere que ambos paquetes sean públicos; si son privados, se necesita autenticación con permisos de lectura.
 
 ## Reintentos de Maven
 
@@ -53,7 +53,7 @@ Main genera gestor-bancario.zip con los archivos versionados del commit validado
 
 Las ejecuciones se consultan en la pestaña Actions del repositorio. Los resultados de Surefire, Failsafe y JaCoCo se guardan como artefactos durante 14 días. Staging y main conservan también el estado y los logs de Docker Compose. Main añade los hashes SHA-256 de los JAR y metadatos de las imágenes.
 
-No se exige un porcentaje mínimo de cobertura en la estructura inicial. Los umbrales se definirán cuando existan reglas de negocio que medir.
+JaCoCo genera los informes de cobertura. No se ha establecido un umbral mínimo obligatorio.
 
 Los contenedores y volúmenes temporales se eliminan al finalizar cada ejecución de staging o main.
 
