@@ -90,6 +90,8 @@ docker compose logs -f gestor-clientes gestor-cuentas
 
 Para PostgreSQL y el panel de RabbitMQ, las credenciales locales por defecto son usuario `gestor` y contraseña `gestor_local`, salvo que se hayan cambiado en `.env`. Los puertos se exponen únicamente en la interfaz local (127.0.0.1).
 
+El arranque de RabbitMQ prepara automáticamente el propietario y los permisos de su volumen y del archivo `.erlang.cookie` si ya existe. Después delega en el entrypoint oficial, que inicia el servidor con el usuario `rabbitmq` sin privilegios de root. No elimina ni reemplaza la cookie ni los datos del volumen. Si hay un problema de permisos, revisar `docker compose logs --tail=200 rabbitmq`; no es necesario borrar las bases de datos.
+
 ### 4. Detener el entorno
 
 ```bash

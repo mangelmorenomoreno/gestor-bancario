@@ -33,6 +33,19 @@ services:
 
   rabbitmq:
     image: rabbitmq:4.1-management
+    # Preparar el volumen antes de iniciar con el usuario rabbitmq.
+    user: "0:0"
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        chown rabbitmq:rabbitmq /var/lib/rabbitmq
+        chmod 700 /var/lib/rabbitmq
+        if [ -e /var/lib/rabbitmq/.erlang.cookie ]; then
+          chown rabbitmq:rabbitmq /var/lib/rabbitmq/.erlang.cookie
+          chmod 400 /var/lib/rabbitmq/.erlang.cookie
+        fi
+        exec /usr/local/bin/docker-entrypoint.sh rabbitmq-server
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-gestor}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-gestor_local}
