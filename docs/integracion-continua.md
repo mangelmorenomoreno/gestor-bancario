@@ -4,14 +4,7 @@
 
 Los ambientes corresponden a ramas de integración y validaciones temporales en GitHub Actions. No existen servidores permanentes asociados a estas ramas.
 
-```mermaid
-flowchart LR
-    F[feature / fix / hotfix] -->|PR| D[develop]
-    D -->|PR| T[test]
-    T -->|PR| S[staging]
-    S -->|PR| M[main]
-    M -->|Validar commit integrado| R[GHCR]
-```
+![Flujo de integración continua](diagramas/integracion-continua.svg)
 
 | Destino del PR | Origen permitido | Validaciones |
 | --- | --- | --- |

@@ -149,30 +149,11 @@ El estado de cuenta incluye las cuentas del cliente, los saldos de apertura y ci
 
 La solución utiliza arquitectura hexagonal modular, con separación de responsabilidades e inversión de dependencias. Cada servicio tiene su propio ejecutable, modelo, configuración y base de datos; no existe dependencia Java ni acceso directo a tablas del otro microservicio.
 
-```mermaid
-flowchart LR
-    U[Consumidor REST] --> C["Gestor Clientes :8081"]
-    U --> A["Gestor Cuentas :8082"]
-    C --> D1[(gestor_clientes)]
-    C --> R[RabbitMQ]
-    R --> A
-    A --> D2[(gestor_cuentas)]
-```
+![Arquitectura de los microservicios](docs/diagramas/arquitectura.svg)
 
 ### Organización de dependencias
 
-```mermaid
-flowchart TD
-    API[Controller / Consumer] --> S[Caso de uso]
-    S --> D[Modelo de dominio]
-    S --> P[Interfaz DataProvider]
-    J[DataProvider JPA] -. implementa .-> P
-    J --> R[Repository JPA]
-    J --> M[Mapper de persistencia]
-    R --> E[Entidad JPA]
-    E --> DB[(PostgreSQL)]
-    M --> D
-```
+![Dependencias de la arquitectura hexagonal](docs/diagramas/dependencias.svg)
 
 - El dominio contiene las reglas bancarias y no depende de Spring, JPA ni HTTP.
 - Los casos de uso coordinan las operaciones mediante contratos y administran los límites transaccionales con Spring.
@@ -285,28 +266,7 @@ Se utiliza Database per Service. Los dos contenedores PostgreSQL mantienen volú
 | cliente | Código de cliente único, hash de contraseña y estado. Comparte PK con persona mediante herencia JPA JOINED. |
 | outbox | Eventos pendientes o publicados, intentos y próxima fecha de envío. |
 
-```mermaid
-erDiagram
-    PERSONA ||--|| CLIENTE : herencia
-    PERSONA {
-        bigint id PK
-        varchar identificacion UK
-        bigint version
-    }
-    CLIENTE {
-        bigint id PK,FK
-        varchar cliente_id UK
-        varchar clave_hash
-        boolean estado
-    }
-    OUTBOX {
-        uuid event_id PK
-        varchar event_type
-        bigint aggregate_version
-        bigint cliente_pk
-        timestamptz publicado_en
-    }
-```
+![Modelo de datos de Gestor Clientes](docs/diagramas/datos-clientes.svg)
 
 ### gestor_cuentas
 
@@ -317,38 +277,7 @@ erDiagram
 | movimiento | Fecha, valor, tipo, saldo resultante, clase, referencia de corrección y clave de operación. |
 | inbox | Identificadores únicos de eventos consumidos para evitar reprocesos. |
 
-```mermaid
-erDiagram
-    CLIENTE_REFERENCIA ||--o{ CUENTA : titular
-    CUENTA ||--o{ MOVIMIENTO : registra
-    MOVIMIENTO o|--o{ MOVIMIENTO : origen
-    CLIENTE_REFERENCIA {
-        bigint id PK
-        varchar cliente_id UK
-        bigint version
-    }
-    CUENTA {
-        bigint id PK
-        bigint cliente_id FK
-        varchar numero_cuenta UK
-        numeric saldo_inicial
-        numeric saldo_disponible
-    }
-    MOVIMIENTO {
-        bigint id PK
-        bigint cuenta_id FK
-        timestamptz fecha
-        numeric valor
-        numeric saldo
-        varchar clase_movimiento
-        bigint movimiento_origen_id FK
-        varchar operacion_id
-    }
-    INBOX {
-        uuid event_id PK
-        timestamptz procesado_en
-    }
-```
+![Modelo de datos de Gestor Cuentas](docs/diagramas/datos-cuentas.svg)
 
 No existe una clave foránea entre las dos bases. Los identificadores de la proyección local llegan por eventos. Los importes usan `BigDecimal` y `NUMERIC(19,2)`; los números de cuenta y teléfonos son texto para conservar ceros iniciales. Las restricciones de unicidad, claves foráneas, saldos no negativos e índices complementan las reglas de dominio.
 
@@ -379,16 +308,7 @@ Más detalle: [Modelo de datos](docs/modelo-datos.md).
 
 Gestor Clientes publica eventos de creación, actualización e inactivación. Gestor Cuentas consume esos eventos y actualiza su referencia local sin consultar la API de Clientes.
 
-```mermaid
-flowchart LR
-    S[ClienteService] --> TX[Cliente y Outbox: misma transacción]
-    TX --> P[OutboxPublisher]
-    P --> EX[clientes.events]
-    EX --> Q[cuentas.clientes.queue]
-    Q --> C[ClienteConsumer]
-    C --> IT[Inbox y referencia: misma transacción]
-    Q -. tras reintentos .-> DLQ[cuentas.clientes.dlq]
-```
+![Comunicación asincrónica con Outbox e Inbox](docs/diagramas/mensajeria.svg)
 
 | Elemento | Configuración |
 | --- | --- |

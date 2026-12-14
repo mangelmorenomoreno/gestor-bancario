@@ -2,26 +2,7 @@
 
 ## Gestor Clientes
 
-```mermaid
-erDiagram
-    PERSONA ||--|| CLIENTE : herencia
-    PERSONA {
-        bigint id PK
-        varchar nombre
-        varchar genero
-        int edad
-        varchar identificacion UK
-        varchar direccion
-        varchar telefono
-        bigint version
-    }
-    CLIENTE {
-        bigint id PK,FK
-        varchar cliente_id UK
-        varchar clave_hash
-        boolean estado
-    }
-```
+![Modelo de datos de Gestor Clientes](diagramas/datos-clientes.svg)
 
 Persona y Cliente tienen modelos de dominio separados de JPA. Cliente hereda de Persona; Hibernate utiliza JOINED y ambas tablas comparten la clave primaria. La identificación de la persona y el código de cliente son únicos. El código de cliente es un identificador de negocio distinto de la clave primaria.
 
@@ -29,35 +10,7 @@ El campo clave_hash almacena el hash generado con BCrypt por el servicio de clie
 
 ## Gestor Cuentas
 
-```mermaid
-erDiagram
-    CLIENTE_REFERENCIA ||--o{ CUENTA : pertenece
-    CUENTA ||--o{ MOVIMIENTO : registra
-    CLIENTE_REFERENCIA {
-        bigint id PK
-        varchar cliente_id UK
-        varchar nombre
-        boolean estado
-        bigint version
-    }
-    CUENTA {
-        bigint id PK
-        bigint cliente_id FK
-        varchar numero_cuenta UK
-        varchar tipo_cuenta
-        numeric saldo_inicial
-        numeric saldo_disponible
-        boolean estado
-    }
-    MOVIMIENTO {
-        bigint id PK
-        bigint cuenta_id FK
-        timestamptz fecha
-        varchar tipo_movimiento
-        numeric valor
-        numeric saldo
-    }
-```
+![Modelo de datos de Gestor Cuentas](diagramas/datos-cuentas.svg)
 
 ClienteReferencia es una proyección local de los datos mínimos del cliente. Su identificador corresponde al del servicio de clientes, pero no existe una clave foránea entre bases de datos. La cuenta referencia únicamente la tabla local y el movimiento referencia a su cuenta. Los eventos de RabbitMQ actualizan la proyección mediante Inbox y control de versión. Las migraciones V2 incorporan las tablas outbox e inbox; consultar [Comunicación asincrónica](comunicacion-asincronica.md).
 

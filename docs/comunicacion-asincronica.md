@@ -33,15 +33,7 @@ eventId identifica de forma única el mensaje. schemaVersion identifica el contr
 
 ## Publicación
 
-```mermaid
-flowchart LR
-    A[ClienteService] --> B[Transacción cliente y outbox]
-    B --> C[OutboxJob]
-    C --> D[OutboxPublisher]
-    D --> E[RabbitMQ]
-    E --> F[Confirmación]
-    F --> D
-```
+![Publicación de eventos](diagramas/publicacion-eventos.svg)
 
 ClienteService registra el evento dentro de la misma transacción que guarda el cliente. El puerto IEventoClienteDataProvider separa la aplicación de la persistencia. El evento utiliza la versión del cliente después del flush. Una actualización sin cambios persistidos no genera un nuevo evento; una eliminación repetida de un cliente inactivo tampoco.
 
@@ -53,14 +45,7 @@ La migración V2 crea eventos iniciales para clientes que ya existían antes de 
 
 ## Consumo
 
-```mermaid
-flowchart LR
-    A[RabbitMQ] --> B[ClienteConsumer]
-    B --> C[SincronizarClienteUseCase]
-    C --> D[Transacción inbox y cliente referencia]
-    D --> E[Confirmación del consumo]
-    B -. Fallo .-> F[DLQ]
-```
+![Consumo de eventos](diagramas/consumo-eventos.svg)
 
 El consumidor valida el contrato y la clave de enrutamiento. El caso de uso registra el eventId mediante INSERT ON CONFLICT DO NOTHING. Si ya existe, termina sin aplicar de nuevo el evento.
 

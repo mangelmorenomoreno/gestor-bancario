@@ -6,15 +6,7 @@ La solución utiliza una arquitectura hexagonal modular, con un modelo de domini
 
 El repositorio Maven multimódulo facilita la compilación y entrega. Cada servicio genera un ejecutable propio; ninguno depende del artefacto Java ni de la base de datos del otro.
 
-```mermaid
-flowchart LR
-    API[Consumidor REST] --> C[Gestor Clientes]
-    API --> A[Gestor Cuentas]
-    C --> DB1[(PostgreSQL clientes)]
-    C --> MQ[RabbitMQ]
-    MQ --> A
-    A --> DB2[(PostgreSQL cuentas)]
-```
+![Arquitectura de los microservicios](diagramas/arquitectura.svg)
 
 ## Estructura interna
 
@@ -67,18 +59,7 @@ com.gestorbancario.<servicio>/
 
 ## Dependencias
 
-```mermaid
-flowchart TD
-    REST[Controller / Consumer] --> UC[Contrato y caso de uso]
-    UC --> D[Modelo de dominio]
-    UC --> P[Puerto de salida: IDataProvider]
-    JPA[DataProvider JPA] -. implementa .-> P
-    MSG[Adaptador de mensajería] -. implementa .-> P
-    JPA --> R[Repository y Mapper JPA]
-    R --> E[Entity JPA]
-    JPA --> D
-    P --> D
-```
+![Dependencias de la arquitectura hexagonal](diagramas/dependencias.svg)
 
 - El dominio no importa Spring, JPA, DTO de transporte ni infraestructura.
 - Los casos de uso no acceden a repositorios JPA, entidades de persistencia, controladores o implementaciones concretas de los puertos.
@@ -125,16 +106,7 @@ El adaptador ClaveDataProvider implementa el puerto IClaveDataProvider con BCryp
 
 Se utiliza RabbitMQ con Spring AMQP. No se comparte una biblioteca Java entre los servicios; el contrato de integración se expresa como JSON versionado.
 
-```mermaid
-flowchart LR
-    U[Operación sobre Cliente] --> TX[Transacción Cliente + Outbox]
-    TX --> O[Publicador Outbox]
-    O --> E[Exchange clientes.events]
-    E --> Q[Cola cuentas.clientes.queue]
-    Q --> C[Consumidor]
-    C --> I[Transacción Inbox + ClienteReferencia]
-    Q -. errores tras reintentos .-> D[DLQ]
-```
+![Comunicación asincrónica con Outbox e Inbox](diagramas/mensajeria.svg)
 
 Diseño de mensajería:
 
