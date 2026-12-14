@@ -8,12 +8,12 @@ import com.gestorbancario.cuentas.domain.model.Cuenta;
 import com.gestorbancario.cuentas.domain.model.Movimiento;
 import com.gestorbancario.cuentas.modules.reportes.dataproviders.IReporteDataProvider;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
 import java.util.List;
 
-@Component
+@Repository
 @RequiredArgsConstructor
 public class ReporteDataProvider implements IReporteDataProvider {
 
