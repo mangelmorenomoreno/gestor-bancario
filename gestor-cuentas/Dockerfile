@@ -8,7 +8,8 @@ COPY gestor-cuentas/pom.xml gestor-cuentas/pom.xml
 COPY gestor-cuentas/src gestor-cuentas/src
 COPY scripts/maven-reintentos.sh scripts/maven-reintentos.sh
 
-RUN bash scripts/maven-reintentos.sh -B -ntp -pl gestor-cuentas -am clean package
+RUN sed -i 's/\r$//' scripts/maven-reintentos.sh \
+    && bash scripts/maven-reintentos.sh -B -ntp -pl gestor-cuentas -am clean package
 
 FROM eclipse-temurin:21-jre
 
